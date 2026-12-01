@@ -220,7 +220,9 @@ mode.
   (except the fixed ✅ / ❌, whose last notes are an octave apart), so one misheard note gives nothing
   rather than a wrong sign (`src/core/melody.js`). This changed every emoji's melody.
 - It **doesn't hear itself**: while this device plays a melody (and ~0.45 s after), the microphone is
-  ignored. Heard signs are ignored while it sleeps or while it is about to answer.
+  ignored. Heard signs are ignored while it sleeps. A sign heard while it is about to answer (or
+  playing) is kept for up to 4 s and taken as soon as it is ready (D116).
+- A melody that was heard (3+ notes) but couldn't be read shows a small grey **?** in the mic panel.
 - **Calling out:** in mic mode, after 5–10 s with nothing said, it says ❓, so creatures nearby hear it
   and answer; two devices in mic mode keep a dialogue going by themselves.
 - Switching mic mode on **wakes it** if it sleeps. In mic mode the sign row above its head shows only

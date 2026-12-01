@@ -401,4 +401,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mic-note { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: var(--dim); font-size: 13px; }
 .mic-heard { position: absolute; right: 16px; top: 8px; font: 26px/1 var(--emoji); opacity: 0; }
 .mic-heard.show { animation: heard 1.6s ease-out; }
+.mic-heard.unclear { font: 600 20px/26px ui-sans-serif, system-ui; color: var(--dim); }
 @keyframes heard { 0% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }

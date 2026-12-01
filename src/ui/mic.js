@@ -37,6 +37,14 @@ export function buildMic(panel, { onSign, onExit }) {
   const trace = []; // { t, level, midi } for the picture
   let raf = 0;
 
+  function show(text, unclear) {
+    heardEl.textContent = text;
+    heardEl.classList.toggle('unclear', unclear);
+    heardEl.classList.remove('show');
+    heardEl.getBoundingClientRect();
+    heardEl.classList.add('show');
+  }
+
   async function start() {
     toggle.checked = true;
     note.textContent = '';
@@ -59,12 +67,11 @@ export function buildMic(panel, { onSign, onExit }) {
     listener = new MelodyListener({
       sampleRate: sr,
       onSign: (tok) => {
-        heardEl.textContent = tok;
-        heardEl.classList.remove('show');
-        heardEl.getBoundingClientRect();
-        heardEl.classList.add('show');
+        show(tok, false);
         onSign(tok);
       },
+      // heard a melody but couldn't read it: a small grey "?" in the same spot
+      onUnclear: () => show('?', true),
       onFrame: (f) => {
         trace.push(f);
         while (trace.length && trace[0].t < f.t - HISTORY_MS) trace.shift();

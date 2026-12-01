@@ -11,7 +11,7 @@ import { buildPalette } from './ui/palette.js';
 import { buildPanel } from './ui/panel.js';
 import { buildCreature } from './ui/creature.js';
 import { buildMic } from './ui/mic.js';
-import { playMelody, playDreamMelody, dreamSoundOn, setDreamSound, setDreaming, unlockAudio, setSound, soundOn } from './ui/sound.js';
+import { playMelody, playDreamMelody, dreamSoundOn, setDreamSound, setDreaming, unlockAudio, setSound, soundOn, playingNow } from './ui/sound.js';
 import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile } from './ui/store.js';
 
 // ── clock (with fast-forward for testing) ──
@@ -156,6 +156,11 @@ function tick() {
     if (now - alone > idleMs) {
       // left alone (also when the app was closed): it fell asleep back then
       append({ t: alone + idleMs, who: 'S', tok: SLEEP });
+    } else if (s.heardLater && m.turn === 'P' && !playingNow()) {
+      // a sign heard while it was busy: it takes it now (if it isn't too old)
+      const h = s.heardLater;
+      s.heardLater = null;
+      if (performance.now() - h.at < 4000) playerSend(h.tok, { heard: true });
     } else if (s.mic && m.turn === 'P' && now - m.lastEntryT > s.callAfter) {
       // mic mode: after a few quiet seconds it calls out ❓, so other creatures nearby hear it; when
       // tired it may nod off instead (the same chance as when it answers)
@@ -577,7 +582,16 @@ document.getElementById('menu-mic').addEventListener('click', () => {
 
 // ── mic mode: the keyboard area listens instead (src/ui/mic.js) ──
 const micPanel = document.getElementById('mic-panel');
-const mic = buildMic(micPanel, { onSign: (tok) => playerSend(tok, { heard: true }), onExit: () => setMic(false) });
+const mic = buildMic(micPanel, { onSign: heardSign, onExit: () => setMic(false) });
+/**
+ * A sign heard through the microphone. If it can't take it right now (it is about to answer, or is
+ * playing its own melody), it keeps it for a few seconds and takes it as soon as it is ready (D116).
+ */
+function heardSign(tok) {
+  const m = s.mind;
+  if (m.awake && m.turn === 'P' && !playingNow()) playerSend(tok, { heard: true });
+  else if (m.awake) s.heardLater = { tok, at: performance.now() };
+}
 async function setMic(on) {
   if (on === !!s.mic) return;
   s.mic = on;

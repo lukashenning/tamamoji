@@ -81,8 +81,9 @@ const rms = (frame) => {
  * Feed it frames (Float32Array, ~1024 samples, every ~10 ms) with the time (ms) of each frame's middle.
  */
 export class MelodyListener {
-  constructor({ sampleRate, onSign = () => {}, onFrame = () => {}, guess = {} }) {
+  constructor({ sampleRate, onSign = () => {}, onFrame = () => {}, onUnclear = () => {}, guess = {} }) {
     this.sampleRate = sampleRate;
+    this.onUnclear = onUnclear; // a melody was heard but couldn't be read
     // guessing a misheard melody: at most this many wrong steps, at most this much pitch difference in
     // total over them (semitones; a pause heard as a note or the other way round counts 6), and at
     // least this many notes that fit exactly
@@ -148,9 +149,11 @@ export class MelodyListener {
     this.frames.push({ t, level, midi, exact });
     if (t >= this.start + MELODY_MS + 20) {
       const sign = this.decode();
+      const notes = this.steps(this.start).filter((n) => typeof n === 'number').length;
       this.reset();
       this.quietSince = 0; // it needs a quiet moment again before the next melody
       if (sign) this.onSign(sign);
+      else if (notes >= 3) this.onUnclear(); // clearly a melody, but not readable
     }
   }
 
