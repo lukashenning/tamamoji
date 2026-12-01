@@ -36,6 +36,10 @@ export const DEFAULT_PARAMS = {
   surpriseMax: 0.7,
   seedWhenClueless: 0.7, // no expectation at all: one of its familiar (seat) signs (else a surprise)
   crossAssociation: 0.1, // awake: chance that it says what would follow the sign it picked, instead of that sign (D92)
+  // with rising level (D112): these traits are ×1 at level 1 and rise in equal steps to ×this at level 5
+  levelRepeatSurprise: 2, // surprise when repetitive: 0.3 → 0.6
+  levelCross: 2, // cross-association: 10% → 20%
+  levelWait: 1.5, // its ☐ (5–25%) → 7.5–37.5%
 
   // energy & sleep
   capacity: 80, // inputs until tired (~6 min)

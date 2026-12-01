@@ -301,10 +301,10 @@ export class Mind {
   }
 
   /** Surprise chance: base + repetition + waiting, capped. */
-  surpriseChance(toks = this.seq.map((x) => x.tok), waitStreak = this.waitStreak) {
+  surpriseChance(toks = this.seq.map((x) => x.tok), waitStreak = this.waitStreak, levelFactor = 1) {
     const p = this.p;
     const rep = this.repetition(toks);
-    const repetition = p.repeatSurprise * rep.pressure;
+    const repetition = p.repeatSurprise * levelFactor * rep.pressure;
     const waiting = waitStreak >= p.waitSurpriseFrom ? Math.min(p.waitSurpriseMax, p.waitSurprise * (waitStreak - p.waitSurpriseFrom + 1)) : 0;
     return { total: Math.min(p.surpriseMax, p.surpriseBase + repetition + waiting), base: p.surpriseBase, repetition, waiting, rep };
   }
@@ -318,7 +318,7 @@ export class Mind {
       const gap = probs[0][1] - probs[1][1];
       if (gap <= p.waitClose) c += (p.waitMax - p.waitBase) * (1 - gap / p.waitClose);
     }
-    return c;
+    return c * this.levelFactor(p.levelWait); // more ☐ with higher levels
   }
 
   /** How long it stays awake when left alone: shorter the more tired it is; never at full energy. */
@@ -362,7 +362,7 @@ export class Mind {
   decide(rng = Math.random, now = this.lastEntryT) {
     const p = this.p;
     const ex = this.expect();
-    const sp = this.surpriseChance();
+    const sp = this.surpriseChance(undefined, undefined, this.levelFactor(p.levelRepeatSurprise));
     const base = { ex, sp };
 
     // 1. tired?
@@ -392,7 +392,7 @@ export class Mind {
 
     // 5. its expectation, or with none its seed (sometimes cross-associated: what would follow it)
     const toks = this.context();
-    const cross = (pick0) => this.crossAssociate(pick0, toks, p.crossAssociation, rng);
+    const cross = (pick0) => this.crossAssociate(pick0, toks, p.crossAssociation * this.levelFactor(p.levelCross), rng);
     const crossWhy = (pick0) => `cross-association: would have said ${pick0}, says what follows it`;
     if (ex.probs.length) {
       const pick0 = sample(ex.probs, rng);
@@ -575,6 +575,14 @@ export class Mind {
       if (!toks.includes(c)) toks.push(c);
     }
     this.seats = toks.map((tok, i) => ({ seat: PARTS[i], tok, uses: uses.get(tok) || 0 }));
+  }
+
+  /**
+   * How much a trait is turned up at its level (D112): ×1 at level 1, rising in equal steps to ×atTop
+   * at level 5. Awake behaviour only (dreams, and so complexity, stay as they are).
+   */
+  levelFactor(atTop) {
+    return 1 + ((atTop ?? 1) - 1) * ((this.shownLevel() - 1) / (MAX_LEVEL - 1));
   }
 
   /** The level shown: set by the lab panel (levelOverride 1–5) or from complexity. */

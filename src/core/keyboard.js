@@ -8,13 +8,17 @@ import { isContent } from './tokens.js';
 
 export const KEYS_PER_HALF = 16; // a 4 × 4 grid per half
 export const RECENT_SLOTS = KEYS_PER_HALF;
-const HOUR = 3600000;
+export const HOUR = 3600000;
 
-/** Most recently used ordinary emojis (both speakers), newest first, without duplicates. */
-export function recentEmojis(history, n = RECENT_SLOTS) {
+/**
+ * Most recently used ordinary emojis (both speakers), newest first, without duplicates; only from
+ * `since` on (the start of the current hour: the recents half starts empty with each new hourly set).
+ */
+export function recentEmojis(history, n = RECENT_SLOTS, since = -Infinity) {
   const out = [];
   for (let i = history.length - 1; i >= 0 && out.length < n; i--) {
     const e = history[i];
+    if (e.t < since) break;
     if ((e.who === 'P' || e.who === 'C') && isContent(e.tok) && !out.includes(e.tok)) out.push(e.tok);
   }
   return out;

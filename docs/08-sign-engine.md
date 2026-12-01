@@ -151,8 +151,9 @@ plus its newest try (the "not that, this" context). The very latest sign, if it 
 its), shows at the end until the next sign. At most 5; it starts fresh after sleep.
 
 ✓ ✗ ❓ are not on the keyboard (both halves are 16 emojis); you give them only with gestures.
-On the stage: **tap the creature = ✓** (from its hat down to just above its legs: the middle 40% across, 4–66%
-down its frame, plus its eyes: 15–85% across, 20–46% down; arms, legs and object don't count), **tap anywhere else = ❓**, **swipe sideways anywhere on the stage = ✗**.
+On the stage: **tap the creature = ✓** (its hat, eyes, face, middle and legs: the middle 40% across, 4–66% down its
+frame; its eyes 15–85% across, 20–46% down; its legs 20–80% across, 60–98% down; arms and object
+don't count), **tap anywhere else = ❓**, **swipe sideways anywhere on the stage = ✗**.
 On phones the app stays put (no dragging, rubber-banding or pull-to-refresh).
 Your ✓ ✗ ❓ (also from the keyboard) play their melodies an octave below its voice, in one steady,
 soft, hollow sound of your own (`PLAYER_VOICE`).
@@ -234,3 +235,17 @@ mode.
 - The microphone needs a secure page: it works on the live site (https) and on `localhost`, not on the
   local network address (http://192.168.…). On iPhone, Safari is asked to keep playing through the
   loudspeaker while the microphone is on (`navigator.audioSession`).
+
+## Behaviour by level (D112)
+
+With rising level a few awake traits are turned up in equal steps from level 1 (as before) to level 5:
+
+| trait | level 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| surprise when repetitive (×) | 1 | 1.25 | 1.5 | 1.75 | 2 |
+| cross-association | 10% | 12.5% | 15% | 17.5% | 20% |
+| its ☐ (×) | 1 | 1.125 | 1.25 | 1.375 | 1.5 |
+
+(`levelRepeatSurprise`, `levelCross`, `levelWait`.) Dreams, and so complexity, are not affected. The
+level panel buttons apply too. The keyboard's recents half starts empty with each new hourly set.
+

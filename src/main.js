@@ -4,7 +4,7 @@
 import { Mind } from './core/mind.js';
 import { ENGINE_VERSION } from './core/params.js';
 import { SLEEP, WAKE, YES, NO, ASK, ELEMENTALS, ENERGY } from './core/tokens.js';
-import { recentEmojis, hourlySet } from './core/keyboard.js';
+import { recentEmojis, hourlySet, HOUR } from './core/keyboard.js';
 import { voiceFor, ARCHETYPES, PLAYER_VOICE } from './core/voice.js';
 import { buildPalette } from './ui/palette.js';
 import { buildPanel } from './ui/panel.js';
@@ -97,7 +97,7 @@ function playerSend(tok, { heard = false } = {}) {
 }
 
 // ── gestures on the stage ──
-// tap the creature (from its hat down to its legs, its middle) = ✓ · tap anywhere else = ❓ · swipe sideways anywhere = ✗
+// tap the creature (hat, eyes, face, middle, legs) = ✓ · tap anywhere else = ❓ · swipe sideways anywhere = ✗
 function gestures(stage, creature) {
   let g = null;
   // the creature: the middle of its frame from the top of its hat down to just above its legs, plus
@@ -105,6 +105,7 @@ function gestures(stage, creature) {
   const BODY = [
     { left: 0.3, right: 0.7, top: 0.04, bottom: 0.66 }, // hat, face, middle
     { left: 0.15, right: 0.85, top: 0.2, bottom: 0.46 }, // its eyes, out to the sides
+    { left: 0.2, right: 0.8, top: 0.6, bottom: 0.98 }, // its legs and feet
   ];
   const inside = (r, x, y) => {
     const fx = (x - r.left) / r.width;
@@ -372,7 +373,7 @@ function render() {
 
   // keyboard: most recent emojis | the hour's random set (✅ ❌ ❓ are gestures, not keys).
   // It slides away while it sleeps and slides back when it wakes.
-  palette.setRecent(recentEmojis(s.save.history));
+  palette.setRecent(recentEmojis(s.save.history, undefined, Math.floor(now / HOUR) * HOUR)); // empty again each new hour
   palette.setRandom(hourlySet(s.save.seed, now));
   palette.setLocked(m.awake && m.turn !== 'P');
   slideKeyboard(m.awake);
