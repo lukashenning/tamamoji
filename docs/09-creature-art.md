@@ -134,8 +134,8 @@ before the art exists.
 ## Elemental signs ✓ ✗ ? (D117)
 
 ✅ ❌ ❓ are not shown as emojis but as the user's hand-drawn marks, wherever they appear (the sign row
-above its head, yours and its, and the mic panel). Each has 7 drawings; every time one appears, one of
-them is picked at random. Colours (gbc1, the darkest of each for contrast): ✓ green `#5f703a`, ✗ red `#b9676d`, ? blue `#456889`. They are drawn ~1.5× the size of an emoji (the emojis keep their size), with a thick line.
+above its head, yours and its, and the mic panel). Each has 7 drawings (? has 6: the 7th, the spiral one, was left out via `SKIP` in the script); every time one appears, one of
+them is picked at random. Colours (gbc1, the darkest of each for contrast): ✓ green `#5f703a`, ✗ red `#a3434b` (a deeper shade of gbc1's `#b9676d`, which was too faint), ? blue `#456889`. They are drawn ~1.5× the size of an emoji (the emojis keep their size), with a thick line.
 
 - Sheet: 3 rows of red boxes (checkmark, x, wait), one drawing per box, as many boxes as you like.
 - `python3 scripts/extract_signs.py <sheet> --preview <preview.svg>` finds the boxes and traces the

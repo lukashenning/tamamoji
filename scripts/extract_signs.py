@@ -3,7 +3,7 @@
 
 The sheet has 3 rows of red boxes: checkmark (✅), x (❌), wait/question (❓); each box is one variant.
 Like the part sheets (scripts/extract_parts.py, same box finding and tracing), the dark blue drawing
-inside each box is traced into a vector outline. All drawings share one square viewBox around the
+inside each box is traced into a vector outline (boxes listed in SKIP are left out). All drawings share one square viewBox around the
 boxes' centre, big enough for the largest, so sizes and positions stay as drawn.
 
 Writes  art/signs/<yes|no|ask>/<variant>.svg   (one filled path each)
@@ -27,6 +27,7 @@ from vectorize import trace, svg_file  # noqa: E402
 from extract_parts import find_boxes, ink_grid, ROOT, SHEETS  # noqa: E402
 
 ROWS = [('yes', '✅'), ('no', '❌'), ('ask', '❓')]
+SKIP = {'ask': [7]}  # drawings left out (sign: box numbers from the left), user 2026-12-01
 LONG_SIDE = 320
 MARGIN = 6  # units around the largest drawing
 
@@ -50,9 +51,11 @@ def main():
     fw, fh = (LONG_SIDE, round(LONG_SIDE / ratio)) if ratio >= 1 else (round(LONG_SIDE * ratio), LONG_SIDE)
 
     drawn = []  # per row: [path data]
-    for line in lines:
+    for (name, _), line in zip(ROWS, lines):
         out = []
-        for box in line:
+        for k, box in enumerate(line, 1):
+            if k in SKIP.get(name, []):
+                continue
             grid = ink_grid(rows, box)
             if max(max(r) for r in grid) > 0.3 and sum(map(sum, grid)) > 5:
                 d = trace(grid, fw / (box[2] - box[0]), fh / (box[3] - box[1]))
