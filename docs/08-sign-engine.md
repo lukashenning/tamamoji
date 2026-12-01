@@ -186,7 +186,7 @@ the history like everything else. Not used for anything else yet.
 
 ## Top 7 → parts → look and voice
 
-- Its signs are ranked by how often it used them in its **last 300 outputs** (awake real signs,
+- Its signs are ranked by how often it used them in its **last 500 outputs** (awake real signs,
   minus taken-back ones; ties → the more recently used).
 - The top 7 drive the **parts by rank** (D77): 1st → eyes, 2nd → hat, 3rd → mouth, 4th → legs,
   5th → arms, 6th → nose, 7th → object. Its level (from complexity) decides how many are shown.

@@ -117,3 +117,4 @@
 | D111 | 2026-11-26 | Switching mic mode on wakes a sleeping creature. In mic mode the sign row shows only the newest sign above its head. | accepted | user |
 | D112 | 2026-12-01 | Behaviour by level: surprise when repetitive ×1 → ×2, cross-association 10% → 20%, its ☐ ×1 → ×1.5, in equal steps from level 1 to 5 (awake only). Tapping its legs counts as ✓. The recents half of the keyboard starts empty with each new hourly set. | accepted | user |
 | D113 | 2026-12-01 | Mic mode more robust: the listener follows the room's background level instead of a fixed minimum loudness (quiet microphones like the iPad's and devices further apart work: −30 dB ~100%, −40 dB ~90% in the test, noisy conditions unchanged); melodies play ~2.2× louder through a limiter (dreams unchanged). | accepted | user |
+| D114 | 2026-12-01 | Top 7 signs (the look and the voice) from its last 500 outputs (was 300): the look changed too often. | accepted | user |
