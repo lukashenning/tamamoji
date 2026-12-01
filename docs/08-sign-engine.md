@@ -229,6 +229,11 @@ mode.
   left without heard or typed signs it falls asleep after the usual idle time; when tired it may nod
   off instead of calling out (the same chance as when it answers).
 - The bell-like shimmer of voices is now only in the strike of a note (~12 ms), so pitches are clear.
+- **Sensitivity and loudness (D113):** the listener has no fixed minimum loudness any more; it follows
+  the room's background level (sound without a clear pitch, averaged over ~0.2 s) and counts sound
+  clearly above it, however quiet. In the test, melodies arriving 30 dB quieter are recognised ~100%,
+  40 dB quieter ~90% (except quickly fading struck voices). All melodies play about twice as loud,
+  through a limiter that catches the peaks (no distortion); the dream sounds are unchanged.
 - Offline check: `jsc -m tests/hearing.js` (melodies synthesised in 10 voices, in a simulated room with
   echo and noise): 92–100% recognised (with guessing), at most 4% wrong signs; noise alone gives no
   signs, random tone sequences (other music, whistling) about one sign every 8 s.

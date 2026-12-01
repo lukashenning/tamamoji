@@ -97,6 +97,7 @@ function trial(tok, voice, rng, cond) {
   synth(x, Math.round(before * SR), tok, voice, rng, cond);
   const y = cond.wet ? room(x, cond.wet) : x;
   if (cond.snr !== undefined) noise(y, cond.snr, rng);
+  if (cond.gain) for (let i = 0; i < y.length; i++) y[i] = y[i] * cond.gain + cond.micNoise * 1.7 * (rng() * 2 - 1);
   const heard = [];
   const L = new MelodyListener({ sampleRate: SR, onSign: (s) => heard.push(s), guess: SIM.guess });
   const N = 512; // ~21 ms at 24 kHz (in the browser: 1024 at 48 kHz)
@@ -116,16 +117,21 @@ const conditions = [
   { label: 'noise (20 dB)', cond: { snr: 20 } },
   { label: 'echo + noise (15 dB)', cond: { wet: 0.35, snr: 15 } },
   { label: 'strong echo + noise (10 dB)', cond: { wet: 0.55, snr: 10 } },
+  // further away / lower volume: the melody arrives 30 or 40 dB quieter, over the mic's own faint hiss
+  { label: 'quiet, far (−30 dB)', cond: { wet: 0.45, gain: 0.03, micNoise: 0.0003 } },
+  { label: 'very quiet (−40 dB)', cond: { wet: 0.5, gain: 0.01, micNoise: 0.0003 } },
 ];
+const quietLabels = (SIM.quietOnly ? conditions.filter((c) => c.cond.gain) : conditions).map((c) => c.label);
 
 const rng = mulberry32(7);
 const toks = ALL.slice();
 const t0 = Date.now();
 log(`${TRIALS} random signs per voice and condition · right / wrong sign / nothing heard\n`);
-log(`voice              ${conditions.map((c) => c.label.padEnd(28)).join('')}`);
+log(`voice              ${conditions.filter((c) => quietLabels.includes(c.label)).map((c) => c.label.padEnd(28)).join('')}`);
 for (const [name, fixed] of voices) {
   const cells = [];
-  for (const { cond } of conditions) {
+  for (const { cond, label } of conditions) {
+    if (!quietLabels.includes(label)) continue;
     let right = 0;
     let wrong = 0;
     for (let k = 0; k < TRIALS; k++) {
@@ -147,6 +153,7 @@ for (const tok of [YES, NO, ASK])
     n++;
     const heard = trial(tok, PLAYER_VOICE, rng, { ...cond, octave: PLAYER_OCTAVE });
     if (heard.length === 1 && heard[0] === tok) ok++;
+    else if (SIM.verbose) log(`  your ${tok} in ${conditions.find((c) => c.cond === cond).label}: heard ${heard.join('') || 'nothing'}`);
   }
 log(`\nyour ✓ ✗ ❓ (octave lower, your sound), all conditions: ${ok} of ${n} heard right`);
 

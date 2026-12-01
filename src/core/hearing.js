@@ -93,7 +93,10 @@ export class MelodyListener {
     this.pitches = new Set(pitches);
     this.minHz = midiToHz(pitches[0]) * 0.9;
     this.maxHz = midiToHz(pitches[pitches.length - 1]) * 1.1;
-    this.floor = 0.002; // background noise level (adapts)
+    // background level of the room and microphone (adapts: drops quickly to quieter moments, rises
+    // slowly with lasting noise). Sound counts when it is clearly above it, however quiet it is in
+    // absolute terms, so a quiet microphone (or a device further away) still works (D113).
+    this.floor = 0.0005;
     this.frames = []; // { t, level, midi } of the melody being heard
     this.start = null; // time its first step started
     this.quietSince = 0;
@@ -104,9 +107,9 @@ export class MelodyListener {
     const level = rms(frame);
     let midi = null;
     let exact = null;
-    if (level > this.floor * 3) {
+    if (level > this.floor * 2) {
       const p = yin(frame, this.sampleRate, this.minHz, this.maxHz);
-      if (p && p.clarity > 0.7) {
+      if (p && p.clarity > 0.65) {
         exact = 69 + 12 * Math.log2(p.hz / 440);
         const m = Math.round(exact);
         if (Math.abs(exact - m) < 0.4 && this.pitches.has(m)) midi = m;
@@ -124,9 +127,11 @@ export class MelodyListener {
   feed(t, frame) {
     const { level, midi, exact } = this.hear(frame);
     this.onFrame({ t, level, midi, listening: this.start !== null });
-    const loud = level > Math.max(this.floor * 6, 0.004);
-    // the background noise level follows the quiet moments slowly
-    if (!loud) this.floor = Math.max(0.0005, this.floor * 0.995 + Math.min(level, this.floor * 2) * 0.005);
+    const loud = level > Math.max(this.floor * 4, 0.00012);
+    // the background level follows the sound without a clear pitch (silence, hiss, noise, talking: no
+    // melody), averaged over ~0.2 s; melody notes don't move it
+    if (midi === null) this.floor += (Math.min(level, this.floor * 3) - this.floor) * (level < this.floor ? 0.08 : 0.05);
+    this.floor = Math.max(0.00003, this.floor);
     if (this.start === null) {
       if (!loud) {
         if (!this.quietSince) this.quietSince = t;

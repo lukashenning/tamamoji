@@ -25,6 +25,26 @@ export function setSound(on) {
   } catch {}
 }
 
+let master = null;
+/**
+ * The melodies' way out (D113): about twice as loud as before, through a limiter that catches the
+ * peaks, so it gets louder without distorting (the louder melodies carry further in mic mode).
+ * The quiet dream sounds don't go through it.
+ */
+function masterOut(ac) {
+  if (master) return master;
+  const limiter = ac.createDynamicsCompressor();
+  limiter.threshold.value = -10; // dB: from here on the peaks are pressed down
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.12;
+  master = ac.createGain();
+  master.gain.value = 2.2;
+  master.connect(limiter).connect(ac.destination);
+  return master;
+}
+
 /** The audio context (made on first use; the microphone's listening runs on it too). */
 export function audioContext() {
   return audio();
@@ -71,6 +91,7 @@ function resetAudio() {
   }
   ctx = null;
   noise = null;
+  master = null;
   bus = null;
   dreamOut = null;
   unlocked = false;
@@ -210,7 +231,7 @@ export function playMelody(tok, voice = DEFAULT_VOICE, volume = 1, octave = 0, {
   if (!ac) return;
   const step = durationMs / MELODY_STEPS / 1000;
   const t0 = ac.currentTime + 0.02;
-  const out = reverb ? reverbBus(ac) : ac.destination;
+  const out = reverb ? reverbBus(ac) : masterOut(ac);
   // busy while it sounds, plus its ring and echo in the room
   busyUntil = Math.max(busyUntil, performance.now() + 20 + durationMs + (reverb ? 1700 : 450));
   melodyFor(tok).forEach((freq, i) => {
