@@ -146,3 +146,12 @@ them is picked at random. Colours (gbc1, the darkest of each for contrast): ✓ 
 - Game: `src/ui/signs.js` (`fillSign`); the traced line is thickened a little (`THICKEN`) so it holds up
   at emoji size. Until the drawings have loaded, the emoji is shown.
 
+## Logo (D118)
+
+The logo at the top is the user's hand-drawn "Tamamoji". `python3 scripts/extract_logo.py <image>`
+traces the whole image's dark blue ink the same way as the parts (no boxes: the image is the drawing),
+crops it to the ink and writes `assets/logo.svg` (1000 units wide); the drawing is kept as
+`art/sheets/logo-<n>`. The game uses it as a stencil (CSS mask) so it can be coloured: gbc1's darkest
+grey `#525152`, fading (2.5 s, with the night sky) to its very light grey `#e7ebdf` while it sleeps.
+The web font of the old type logo is no longer loaded.
+

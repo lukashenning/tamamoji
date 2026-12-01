@@ -296,7 +296,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .game-only .em { font-size: calc(var(--cell) * 0.74); }
 .em { touch-action: manipulation; }
 
-/* ── logo: TAMAMOJI across the top; tap it to start over (with a question first) ── */
+/* ── logo: the user's hand-drawn "Tamamoji" across the top (assets/logo.svg, traced by
+   scripts/extract_logo.py, D118); tap it for the menu ── */
 .logo {
   flex: none;
   display: block;
@@ -310,14 +311,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.logo svg { display: block; width: 100%; height: auto; overflow: visible; }
-.logo text {
-  /* one colour, normal letter shapes; the size makes the word span the width */
-  font: 59px 'Mochiy Pop One', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
-  fill: #e48da4;
+/* the drawing is used as a stencil, so its colour can change: gbc1's darkest grey, fading to its very
+   light grey while it sleeps (with the night sky) */
+.logo-mark {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1000 / 197.6;
+  background-color: #525152;
+  -webkit-mask: url(../assets/logo.svg) center / contain no-repeat;
+  mask: url(../assets/logo.svg) center / contain no-repeat;
+  transition: background-color 2.5s ease-in-out, transform 0.15s;
 }
-.logo:active svg { transform: scale(0.97); }
-.logo svg { transition: transform 0.15s; }
+.phone.night .logo-mark { background-color: #e7ebdf; }
+.logo:active .logo-mark { transform: scale(0.97); }
 
 .confirm {
   position: absolute;

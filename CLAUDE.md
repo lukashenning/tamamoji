@@ -18,7 +18,7 @@ dream jumps, 10% cross-association, level 5 from 19 (player styles: `jsc -m test
 `docs/09-creature-art.md`): no body, up to 7 stacked parts from its top 7 signs by rank, level 1–5
 from complexity (level 1 = eyes, hat, mouth), per-sign moves, fixed poses. Art: the user's drawing
 sheets → `scripts/extract_parts.py` (traced to SVG in `art/parts/`) → `scripts/build_parts.py` →
-`assets/parts/parts.json`; 5 styles per part so far. ✅ ❌ ❓ are shown as the user's drawings, a random one of 7 each time (D117, `scripts/extract_signs.py`). UI: tap creature ✓,
+`assets/parts/parts.json`; 5 styles per part so far. ✅ ❌ ❓ are shown as the user's drawings, a random one of 7 each time (D117, `scripts/extract_signs.py`). The logo is the user's drawing too (D118, `scripts/extract_logo.py`). UI: tap creature ✓,
 tap around ❓, swipe sideways ✗, sign row above its head, night sky and clouds while asleep; phones/tablets game-only,
 Escape toggles game-only on desktop (D71). **Mic mode** (D108, docs/08): heard melodies become signs, two devices talk;
 unique melodies, listener in `src/core/hearing.js`, check `jsc -m tests/hearing.js` (~100 s). Browser storage `tamamoji.creature` (`src/ui/migrate.js` copies the data saved under the old

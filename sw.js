@@ -10,7 +10,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // e.g. the logo font
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // other sites
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
