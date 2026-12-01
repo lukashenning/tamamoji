@@ -433,6 +433,11 @@ function sleepClouds(tiredness, asleep) {
   }
   document.querySelector('.stage').classList.toggle('sleeping', asleep);
   document.querySelector('.phone').classList.toggle('night', asleep); // the night sky (fades in and out)
+  // the page and the browser's bars too (CSS: .game-only.night)
+  if (document.documentElement.classList.contains('night') !== asleep) {
+    document.documentElement.classList.toggle('night', asleep);
+    document.getElementById('theme-color').content = asleep ? '#161d3a' : '#f8f8f8';
+  }
 }
 
 /** Milliseconds between new clouds, so that about cloudWant are on the stage at a time. */
@@ -663,6 +668,13 @@ function applyLayout() {
   document.documentElement.classList.toggle('game-only', gameOnly());
 }
 touchDevice.addEventListener?.('change', applyLayout);
+// no double-tap zoom anywhere: iOS zooms on two quick taps even where CSS says not to, so the second
+// tap's default is cancelled (the game's own gestures use pointer events and still get it)
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  if (e.timeStamp - lastTouchEnd < 350 && e.cancelable) e.preventDefault();
+  lastTouchEnd = e.timeStamp;
+}, { passive: false });
 // the game stays put on phones: no dragging the whole app up or down (iOS needs this besides the CSS)
 document.addEventListener('touchmove', (e) => gameOnly() && e.cancelable && e.preventDefault(), { passive: false });
 addEventListener('keydown', (e) => {

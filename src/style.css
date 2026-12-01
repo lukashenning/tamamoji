@@ -14,6 +14,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* no double-tap zoom anywhere (main.js also cancels a quick second tap, which iOS needs) */
+html { touch-action: manipulation; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -273,6 +275,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .game-only,
 .game-only body { overflow: hidden; overscroll-behavior: none; }
 .game-only body { position: fixed; inset: 0; }
+/* the page behind the game (the browser's bars, the home-screen app's edges) has the game's colour:
+   light, or the night sky while it sleeps; fades with it */
+.game-only, .game-only body { background: var(--phone); transition: background-color 2.5s ease-in-out; }
+.game-only.night, .game-only.night body { background-color: #161d3a; }
 .game-only .phone { touch-action: none; }
 .game-only .phone {
   flex: 1;
@@ -280,8 +286,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   max-height: none;
   border-radius: 0;
   box-shadow: none;
+  /* the game reaches the screen's edges (its background shows under the status bar), its content stays clear */
+  padding-top: env(safe-area-inset-top);
 }
 .game-only .palette {
+  padding-bottom: calc(18px + env(safe-area-inset-bottom)); /* keys clear of the home indicator */
   /* key size follows the screen: 8 keys across the width, the keyboard at most ~45% of the height,
      between 34 and 84 px */
   --cell: clamp(34px, min(calc((100vw - 60px) / 8), calc((45vh - 60px) / 4)), 84px);
