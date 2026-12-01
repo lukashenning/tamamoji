@@ -11,6 +11,7 @@ import { buildPalette } from './ui/palette.js';
 import { buildPanel } from './ui/panel.js';
 import { buildCreature } from './ui/creature.js';
 import { buildMic } from './ui/mic.js';
+import { fillSign } from './ui/signs.js';
 import { playMelody, playDreamMelody, dreamSoundOn, setDreamSound, setDreaming, unlockAudio, setSound, soundOn, playingNow } from './ui/sound.js';
 import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile } from './ui/store.js';
 
@@ -295,7 +296,7 @@ function renderSigns(row) {
     if (!node) {
       node = document.createElement('span');
       node.className = 'sign';
-      node.textContent = h[i].tok;
+      fillSign(node, h[i].tok);
       node.style.transform = `translateX(${x + SLOT}px)`; // comes in from the right
       node.style.opacity = '0';
       el.signs.append(node);
@@ -326,7 +327,7 @@ function showDream(m) {
   lastSpawn = t;
   const node = document.createElement('span');
   node.className = 'dream-emoji';
-  node.textContent = tok;
+  fillSign(node, tok);
   el.dreams.append(node);
   flying.push({ node, born: t });
   // its melody, slowed to last exactly until the next dream sign appears

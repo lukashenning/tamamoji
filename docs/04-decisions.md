@@ -120,3 +120,4 @@
 | D114 | 2026-12-01 | Top 7 signs (the look and the voice) from its last 500 outputs (was 300): the look changed too often. | accepted | user |
 | D115 | 2026-12-01 | Renamed Tamago-ji → Tamamoji: logo, title, app name, panel, export files, storage names (old saved data copied over once by src/ui/migrate.js), repo `tamamoji` (live at lukashenning.github.io/tamamoji/). The local folder keeps its name. | accepted | user |
 | D116 | 2026-12-01 | Mic mode: a sign heard while the creature is about to answer (or playing) is kept for up to 4 s and taken once it's ready, instead of being dropped. A heard but unreadable melody shows a small grey ? in the mic panel. | accepted | user |
+| D117 | 2026-12-01 | ✅ ❌ ❓ are shown as the user's hand-drawn marks (7 drawings each, one picked at random each time one appears): ✓ green, ✗ red, ? blue (gbc1). Traced from a sheet like the parts (scripts/extract_signs.py → assets/signs/signs.json); see docs/09. | accepted | user |

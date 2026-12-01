@@ -130,3 +130,19 @@ is position 3, so ✓ is 1121111.)
 Only the Python standard library and macOS's `sips` (for other image formats) are used.
 Until a part has art, the game draws simple placeholder shapes for it, so everything can be tried
 before the art exists.
+
+## Elemental signs ✓ ✗ ? (D117)
+
+✅ ❌ ❓ are not shown as emojis but as the user's hand-drawn marks, wherever they appear (the sign row
+above its head, yours and its, and the mic panel). Each has 7 drawings; every time one appears, one of
+them is picked at random. Colours (gbc1): ✓ green `#83a155`, ✗ red `#d7777d`, ? blue `#5c90d8`.
+
+- Sheet: 3 rows of red boxes (checkmark, x, wait), one drawing per box, as many boxes as you like.
+- `python3 scripts/extract_signs.py <sheet> --preview <preview.svg>` finds the boxes and traces the
+  drawings the same way as the parts, then writes `art/signs/<yes|no|ask>/<n>.svg` and
+  `assets/signs/signs.json` (it replaces the earlier drawings). All drawings share one square viewBox
+  around the boxes' centre, so their sizes and positions stay as drawn. The sheet is kept as
+  `art/sheets/signs-<n>`.
+- Game: `src/ui/signs.js` (`fillSign`); the traced line is thickened a little (`THICKEN`) so it holds up
+  at emoji size. Until the drawings have loaded, the emoji is shown.
+

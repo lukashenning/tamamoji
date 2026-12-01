@@ -7,6 +7,7 @@
 
 import { MelodyListener } from '../core/hearing.js';
 import { audioContext, playingNow } from './sound.js';
+import { fillSign } from './signs.js';
 
 const WINDOW = 1024; // samples analysed at a time (~21 ms at 48 kHz)
 const HOP = 512; // analysed every this many samples (~10 ms)
@@ -38,7 +39,8 @@ export function buildMic(panel, { onSign, onExit }) {
   let raf = 0;
 
   function show(text, unclear) {
-    heardEl.textContent = text;
+    if (unclear) heardEl.textContent = text;
+    else fillSign(heardEl, text);
     heardEl.classList.toggle('unclear', unclear);
     heardEl.classList.remove('show');
     heardEl.getBoundingClientRect();
