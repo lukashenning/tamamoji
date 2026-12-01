@@ -1,6 +1,7 @@
 // App: the time loop, player input, and the game view.
 // The history is the creature: every event is appended to it and observed by the mind.
 
+import './ui/migrate.js'; // first: carries saved data over from the old name (Tamago-ji)
 import { Mind } from './core/mind.js';
 import { ENGINE_VERSION } from './core/params.js';
 import { SLEEP, WAKE, YES, NO, ASK, ELEMENTALS, ENERGY } from './core/tokens.js';

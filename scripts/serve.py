@@ -46,7 +46,7 @@ def lan_address():
 
 if __name__ == "__main__":
     with http.server.ThreadingHTTPServer(("0.0.0.0" if LAN else "127.0.0.1", PORT), NoCacheHandler) as httpd:
-        print(f"Tamago-ji on http://localhost:{PORT}", flush=True)
+        print(f"Tamamoji on http://localhost:{PORT}", flush=True)
         if LAN:
             print(f"  from a phone on the same Wi-Fi: http://{lan_address()}:{PORT}", flush=True)
         httpd.serve_forever()

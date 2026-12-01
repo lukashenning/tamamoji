@@ -3,7 +3,7 @@
 // mix of old and new files. Here every file is fetched fresh first (a quick check with the server;
 // unchanged files aren't downloaded again); only without a connection the last copy is used.
 
-const CACHE = 'tamagoji';
+const CACHE = 'tamamoji';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

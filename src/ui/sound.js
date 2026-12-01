@@ -5,7 +5,7 @@
 import { melodyFor, MELODY_MS, MELODY_STEPS } from '../core/melody.js';
 import { DEFAULT_VOICE } from '../core/voice.js';
 
-const KEY = 'tamagoji.sound';
+const KEY = 'tamamoji.sound';
 let ctx = null;
 let noise = null;
 let enabled = (() => {
@@ -242,7 +242,7 @@ export function playMelody(tok, voice = DEFAULT_VOICE, volume = 1, octave = 0, {
 // ── dreams: a very quiet glockenspiel in a soft, roomy space ──
 export const GLOCK_VOICE = { rich: 0.08, struck: 1, metal: 0.5, length: 1, hollow: 0, glide: 0, breath: 0, wobble: 0, chorus: 0, decay: 0.55 };
 
-const DREAM_KEY = 'tamagoji.dreamSound';
+const DREAM_KEY = 'tamamoji.dreamSound';
 let dreamOn = (() => {
   try {
     return localStorage.getItem(DREAM_KEY) !== 'off';

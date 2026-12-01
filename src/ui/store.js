@@ -5,8 +5,8 @@ import { ENGINE_VERSION, DEFAULT_PARAMS } from '../core/params.js';
 import { makeCharacter } from '../core/emojiIndex.js';
 import { rngFor } from '../core/rng.js';
 
-const KEY = 'tamagoji.creature.exp1'; // branch `experiment`: its own creature, apart from `main`'s
-const PKEY = 'tamagoji.params.exp1';
+const KEY = 'tamamoji.creature'; // (until D115: 'tamagoji.creature.exp1', carried over by src/ui/migrate.js)
+const PKEY = 'tamamoji.params';
 
 export function newCreature(now, params = DEFAULT_PARAMS) {
   const seed = Math.floor(Math.random() * 4294967296) >>> 0;
@@ -26,7 +26,7 @@ function encode(save) {
 }
 
 export function decode(obj) {
-  if (!obj || typeof obj.seed !== 'number' || !Array.isArray(obj.history)) throw new Error('not a Tamago-ji file');
+  if (!obj || typeof obj.seed !== 'number' || !Array.isArray(obj.history)) throw new Error('not a Tamamoji file');
   // the wait/pass sign was ⏳ (format 1, before 0.4), then 💬 (format 2, until 0.7); since 0.8 it's ❓
   const format = obj.format || 1;
   const oldWait = format < 2 ? { '⏳': ASK } : format < 3 ? { '💬': ASK } : {};
@@ -120,7 +120,7 @@ export function exportFile(save) {
   const a = document.createElement('a');
   const d = new Date();
   a.href = URL.createObjectURL(blob);
-  a.download = `tamagoji-${d.toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
+  a.download = `tamamoji-${d.toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

@@ -296,7 +296,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .game-only .em { font-size: calc(var(--cell) * 0.74); }
 .em { touch-action: manipulation; }
 
-/* ── logo: TAMAGOJI across the top; tap it to start over (with a question first) ── */
+/* ── logo: TAMAMOJI across the top; tap it to start over (with a question first) ── */
 .logo {
   flex: none;
   display: block;

@@ -1,4 +1,4 @@
-# Tamago-ji
+# Tamamoji (called Tamago-ji until 2026-12-01)
 
 A Tamagotchi-like creature that the player only talks to with **emojis**: one emoji per message,
 back and forth. The creature learns through a small **next-token-prediction** system. Its whole
@@ -21,8 +21,8 @@ sheets → `scripts/extract_parts.py` (traced to SVG in `art/parts/`) → `scrip
 `assets/parts/parts.json`; 5 styles per part so far. UI: tap creature ✓,
 tap around ❓, swipe sideways ✗, sign row above its head, night sky and clouds while asleep; phones/tablets game-only,
 Escape toggles game-only on desktop (D71). **Mic mode** (D108, docs/08): heard melodies become signs, two devices talk;
-unique melodies, listener in `src/core/hearing.js`, check `jsc -m tests/hearing.js` (~100 s). Browser storage `tamagoji.creature.exp1` (kept so the
-user's creature survives). Rule checks over simulated play: `jsc -m tests/play.js` (40 creatures ×
+unique melodies, listener in `src/core/hearing.js`, check `jsc -m tests/hearing.js` (~100 s). Browser storage `tamamoji.creature` (`src/ui/migrate.js` copies the data saved under the old
+`tamagoji.*` names once, D115). Rule checks over simulated play: `jsc -m tests/play.js` (40 creatures ×
 1500 steps, ~7 s); proximity vs sequence learning: `jsc -m tests/proximity.js` (~10 s). `sim/` is
 not updated for it.
 Next: the user plays it.
@@ -56,7 +56,8 @@ back without being asked. Prefer tuning existing parameters.
 ## Working agreements
 
 - **Git + GitHub** (local since 2026-11-23, GitHub since 2026-11-25): remote `origin` =
-  https://github.com/lukashenning/tamagoji. Branch `main`; commit each finished change with a short
+  https://github.com/lukashenning/tamamoji (renamed from `tamagoji` on 2026-12-01; live at
+  https://lukashenning.github.io/tamamoji/). Branch `main`; commit each finished change with a short
   message; tag versions (`v0.10`, …, `v1.0`); push only when the user asks. Repo-local author
   identity is a placeholder (`lukas@tamagoji.local`).
 - **Everything in English**: code, comments, docs, conversation. (The original notes were German;

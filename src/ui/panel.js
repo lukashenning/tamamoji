@@ -21,7 +21,7 @@ const pill = (txt) => `<span class="pill">${txt}</span>`;
 
 export function buildPanel(root, h) {
   root.innerHTML = `
-    <h2>Tamago-ji · test panel</h2>
+    <h2>Tamamoji · test panel</h2>
     <div class="controls">
       <div class="row"><b>time</b>
         ${[1, 10, 60, 600].map((w) => `<button data-warp="${w}">×${w}</button>`).join('')}
