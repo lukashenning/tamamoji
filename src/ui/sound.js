@@ -27,8 +27,8 @@ export function setSound(on) {
 
 let master = null;
 /**
- * The melodies' way out (D113): about twice as loud as before, through a limiter that catches the
- * peaks, so it gets louder without distorting (the louder melodies carry further in mic mode).
+ * The melodies' way out (D113, D119): about 30% louder than they were originally, through a limiter
+ * that catches the peaks, so it doesn't distort (louder melodies carry further in mic mode; ×2.2 was too loud).
  * The quiet dream sounds don't go through it.
  */
 function masterOut(ac) {
@@ -40,7 +40,7 @@ function masterOut(ac) {
   limiter.attack.value = 0.002;
   limiter.release.value = 0.12;
   master = ac.createGain();
-  master.gain.value = 2.2;
+  master.gain.value = 1.3;
   master.connect(limiter).connect(ac.destination);
   return master;
 }

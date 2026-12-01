@@ -234,7 +234,7 @@ mode.
 - **Sensitivity and loudness (D113):** the listener has no fixed minimum loudness any more; it follows
   the room's background level (sound without a clear pitch, averaged over ~0.2 s) and counts sound
   clearly above it, however quiet. In the test, melodies arriving 30 dB quieter are recognised ~100%,
-  40 dB quieter ~90% (except quickly fading struck voices). All melodies play about twice as loud,
+  40 dB quieter ~90% (except quickly fading struck voices). All melodies play about 30% louder than originally (D119; twice as loud was too much),
   through a limiter that catches the peaks (no distortion); the dream sounds are unchanged.
 - Offline check: `jsc -m tests/hearing.js` (melodies synthesised in 10 voices, in a simulated room with
   echo and noise): 92–100% recognised (with guessing), at most 4% wrong signs; noise alone gives no
