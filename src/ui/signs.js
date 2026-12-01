@@ -6,8 +6,9 @@
 import { YES, NO, ASK } from '../core/tokens.js';
 import { inkColor } from '../core/look.js';
 
-const COLOR = { [YES]: inkColor('#83a155'), [NO]: inkColor('#d7777d'), [ASK]: inkColor('#5c90d8') };
-const THICKEN = 6; // units (of ~300 across) added to the traced pen line, so it holds up at emoji size
+// the darkest green, red and blue of gbc1, for contrast on the light background
+const COLOR = { [YES]: inkColor('#5f703a'), [NO]: inkColor('#b9676d'), [ASK]: inkColor('#456889') };
+const THICKEN = 16; // units (of ~300 across) added to the traced pen line, so it holds up at emoji size
 
 let art = null;
 fetch('assets/signs/signs.json', { cache: 'no-cache' })

@@ -401,7 +401,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mic-note { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: var(--dim); font-size: 13px; }
 .mic-heard { position: absolute; right: 16px; top: 8px; font: 26px/1 var(--emoji); opacity: 0; }
 .mic-heard.show { animation: heard 1.6s ease-out; }
-/* ✅ ❌ ❓ as the user's drawings (src/ui/signs.js), sized like the emojis around them */
-.drawn-sign { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: middle; overflow: visible; }
+/* ✅ ❌ ❓ as the user's drawings (src/ui/signs.js), drawn larger than an emoji; the negative
+   margin keeps the space they take (and the emojis' size) as it was */
+.drawn-sign { display: inline-block; width: 1.7em; height: 1.7em; margin: -0.3em -0.35em; vertical-align: middle; overflow: visible; }
 .mic-heard.unclear { font: 600 20px/26px ui-sans-serif, system-ui; color: var(--dim); }
 @keyframes heard { 0% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
