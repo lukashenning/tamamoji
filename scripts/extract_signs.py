@@ -28,6 +28,7 @@ from extract_parts import find_boxes, ink_grid, ROOT, SHEETS  # noqa: E402
 
 ROWS = [('yes', '✅'), ('no', '❌'), ('ask', '❓')]
 SKIP = {'ask': [7]}  # drawings left out (sign: box numbers from the left), user 2026-12-01
+DOT_DROP = {'ask': 12}  # the question marks' dots are moved this far down (units), a bit apart from the curve
 LONG_SIDE = 320
 MARGIN = 6  # units around the largest drawing
 
@@ -35,6 +36,26 @@ MARGIN = 6  # units around the largest drawing
 def numbers(d):
     v = [float(x) for x in re.findall(r'-?\d+(?:\.\d+)?', d)]
     return v[0::2], v[1::2]
+
+
+def drop_dot(d, dy):
+    """Move the parts of a path that lie wholly below its biggest part (the dot of a ?) down by dy."""
+    subs = [p for p in re.split(r'(?=M)', d) if p.strip()]
+    boxes = []
+    for p in subs:
+        xs, ys = numbers(p)
+        boxes.append((min(ys), max(ys), (max(xs) - min(xs)) * (max(ys) - min(ys))))
+    bottom = max(boxes, key=lambda b: b[2])[1]
+
+    def shift(p):
+        k = [0]
+
+        def num(m):
+            k[0] += 1
+            v = float(m.group())
+            return f'{v + dy:g}' if k[0] % 2 == 0 else m.group()
+        return re.sub(r'-?\d+(?:\.\d+)?', num, p)
+    return ''.join(shift(p) if b[0] > bottom else p for p, b in zip(subs, boxes))
 
 
 def main():
@@ -73,6 +94,11 @@ def main():
             half = max(half, max(abs(x - cx) for x in xs), max(abs(y - cy) for y in ys))
     half = round(half + MARGIN, 1)
     view = [round(cx - half, 1), round(cy - half, 1), round(2 * half, 1), round(2 * half, 1)]
+
+    # (after the viewBox, so moving the dots doesn't change the size the signs are shown at)
+    for (name, _), ds in zip(ROWS, drawn):
+        if DOT_DROP.get(name):
+            ds[:] = [drop_dot(d, DOT_DROP[name]) for d in ds]
 
     art = os.path.join(ROOT, 'art', 'signs')
     for (name, _), ds in zip(ROWS, drawn):
