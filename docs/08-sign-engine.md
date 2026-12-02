@@ -381,3 +381,13 @@ einmal quer über den Bildschirm", step 5 without "Es hat geantwortet.", step 6 
 sich die Abfolge von Emojis ein.", step 7 "Dein Tamamoji ist eingeschlafen. …"; "Mic-Modus" for
 "Mic-Mode".
 
+D148: hints while it sleeps. While the creature sleeps (not in the tutorial), a hint shows below it in
+the tutorial's font and size (light on the night sky; a long one gets smaller, down to 16 px, so it
+ends above the screen's bottom). The first comes once the night has faded in (2.6 s); every 10 s
+another one, picked at random (never the same twice in a row), with a 1 s fade out and in. A touch that
+wakes it fades it out. The hints are in `assets/hints.md`: one line per hint starting with `- `, under
+`## de` / `## en` (the language set in copy.md; `**bold**` works), read by `src/ui/sleephints.js`.
+Spelling fixed in a few of the user's hints (commas, "neugeborenes", "Gesagte", "für am
+wahrscheinlichsten", "beieinander", „…“ quotes). Tutorial step 6 now starts with "Das Tamamoji prägt
+sich die Abfolge von Emojis ein."
+

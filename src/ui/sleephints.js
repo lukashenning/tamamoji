@@ -1,0 +1,91 @@
+// Hints while it sleeps (D148): below the sleeping creature (not in the tutorial) one hint from
+// assets/hints.md, in the tutorial's font and size; every 10 s another one, picked at random, with a
+// slow fade between them. A long hint gets a smaller font (down to 16 px) so it fits above the bottom.
+
+import { language, toHTML } from './copy.js';
+
+const SHOW_MS = 10000; // each hint's turn
+const FADE_MS = 1000; // its fade out and in (CSS .sleep-hint)
+const FIRST_MS = 2600; // the first one waits for the night sky (2.5 s)
+const MARGIN = 22; // px left and right, as in the tutorial
+const MIN_SIZE = 16;
+
+/** The hints of the chosen language (or the other one's if it has none). */
+export function parseHints(md, lang) {
+  const out = {};
+  let block = null;
+  for (const raw of md.split('\n')) {
+    const line = raw.trim();
+    if (line.startsWith('## ')) out[(block = line.slice(3).trim().toLowerCase())] = [];
+    else if (block && line.startsWith('- ') && line.length > 2) out[block].push(line.slice(2).trim());
+  }
+  return out[lang]?.length ? out[lang] : Object.values(out).find((l) => l.length) || [];
+}
+
+/**
+ * @param {HTMLElement} wrap    the creature's box (the hint sits below it)
+ * @param {HTMLElement} stage   for its width
+ * @param {HTMLElement} bottom  the hint must end above this element's bottom (the keyboard area's)
+ * @returns {(on: boolean) => void}  on while it sleeps, off when it wakes
+ */
+export function buildSleepHints(wrap, stage, bottom) {
+  const el = document.createElement('div');
+  el.className = 'tut-text sleep-hint';
+  el.setAttribute('aria-live', 'polite');
+  wrap.append(el);
+
+  let hints = [];
+  let last = -1;
+  let on = false;
+  let timer = 0;
+  load().then((h) => {
+    hints = h;
+    if (on && !el.classList.contains('shown')) next();
+  });
+
+  function fit() {
+    el.style.width = `${stage.clientWidth - 2 * MARGIN}px`;
+    el.style.fontSize = '';
+    const limit = bottom.getBoundingClientRect().bottom - 12;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.getBoundingClientRect().bottom > limit && size > MIN_SIZE) el.style.fontSize = `${--size}px`;
+  }
+
+  function next() {
+    clearTimeout(timer);
+    if (!on || !hints.length) return;
+    let i = Math.floor(Math.random() * hints.length);
+    if (hints.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (hints.length - 1))) % hints.length;
+    last = i;
+    el.innerHTML = toHTML(hints[i]);
+    fit();
+    el.classList.add('shown');
+    timer = setTimeout(() => {
+      el.classList.remove('shown');
+      timer = setTimeout(next, FADE_MS);
+    }, SHOW_MS - FADE_MS);
+  }
+
+  addEventListener('resize', () => on && el.classList.contains('shown') && fit());
+
+  return function set(want) {
+    if (want === on) return;
+    on = want;
+    clearTimeout(timer);
+    el.classList.remove('shown');
+    if (on) timer = setTimeout(next, FIRST_MS);
+  };
+}
+
+async function load() {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const res = await fetch('assets/hints.md', { cache: 'no-cache' });
+      if (res.ok) return parseHints(await res.text(), language());
+    } catch {
+      // try again below
+    }
+    await new Promise((ok) => setTimeout(ok, 1000 * 2 ** attempt));
+  }
+  return [];
+}

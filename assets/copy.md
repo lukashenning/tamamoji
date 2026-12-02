@@ -180,7 +180,7 @@ Mit jedem Emoji lernt das Tamamoji dazu. Wenn du es regelmäßig fütterst, wäc
 ## tutorial.6
 > Tutorial step 6: all three gestures.
 ### de
-Auch Lob, Schelte oder einfaches Zuhören helfen, das Tamamoji zu erziehen. Das Tamamoji prägt sich die Abfolge von Emojis ein. **Versuch es**!
+Das Tamamoji prägt sich die Abfolge von Emojis ein. Auch Lob, Schelte oder einfaches Zuhören helfen, es zu erziehen. **Versuch es**!
 ### en
 
 ## tutorial.7

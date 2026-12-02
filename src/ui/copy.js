@@ -60,9 +60,17 @@ export function t(key) {
   return x[lang] || Object.values(x).find(Boolean) || '';
 }
 
+/** The chosen language ('de', 'en'). */
+export const language = () => lang;
+
 /** A text as HTML: escaped, its lines as line breaks, **…** in bold. */
 export function tHTML(key) {
-  return t(key)
+  return toHTML(t(key));
+}
+
+/** Any text as HTML: escaped, its lines as line breaks, **…** in bold. */
+export function toHTML(text) {
+  return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

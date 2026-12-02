@@ -19,6 +19,7 @@ import { loadCopy, applyCopy, t } from './ui/copy.js';
 import { buildMenu } from './ui/menu.js';
 import { showLetter, letterLength } from './ui/letter.js';
 import { randomMove } from './core/look.js';
+import { buildSleepHints } from './ui/sleephints.js';
 
 // the game's texts first (assets/copy.md, D128): the page's and the tutorial's
 await loadCopy();
@@ -130,6 +131,7 @@ function gestures(stage, creature) {
       // touching the stage while it sleeps wakes it: the dream sounds stop right at the touch
       s.waking = true;
       setDreaming(false);
+      sleepHints(false); // the hint goes with the touch too
     }
     g = { x0: e.clientX, y0: e.clientY, t0: performance.now(), far: false };
     stage.setPointerCapture?.(e.pointerId);
@@ -399,6 +401,7 @@ function render() {
   }
 
   muteBtn.hidden = m.awake; // the dream mute button only while it sleeps
+  sleepHints(!m.awake && !s.waking); // hints below it while it sleeps (D148)
   setDreaming(!m.awake && !s.waking); // waking cuts the dream sounds off at once; falling asleep opens them (unless muted)
 
   // keyboard: most recent emojis | the hour's random set (✅ ❌ ❓ are gestures, not keys).
@@ -444,6 +447,13 @@ const cloudFront = document.getElementById('clouds-front');
 let cloudWant = 0;
 let lastCloudFrame = 0;
 let nextCloudBirth = 0;
+
+/** Hints below it while it sleeps (D148, src/ui/sleephints.js): on / off (made on first use). */
+let hintsSet = null;
+function sleepHints(on) {
+  hintsSet ??= buildSleepHints(document.querySelector('.creature-wrap'), document.querySelector('.stage'), document.getElementById('palette-wrap'));
+  hintsSet(on);
+}
 
 /** tiredness 0 (full) … 1 (empty); asleep: show them */
 function sleepClouds(tiredness, asleep) {
@@ -579,6 +589,7 @@ const tutorialUI = {
  */
 function startTutorial(saved, beginAfter = null) {
   if (s.mic) setMic(false);
+  sleepHints(false);
   if (s.tut) s.tut.destroy();
   if (s.save) renderSigns([]);
   const wasNight = document.querySelector('.phone').classList.contains('night');
@@ -727,6 +738,7 @@ function release() {
   clearCreature(); // it's gone now (closing the app here starts the next one's tutorial)
   s.letter = true; // the game stands still under the letter
   setDreaming(false);
+  sleepHints(false);
   showLetter(document.querySelector('.phone'), look, () => {
     s.letter = false;
     startTutorial(null, 0);

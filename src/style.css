@@ -441,6 +441,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tut-sound.shown { opacity: 1; }
 .tut-text strong { font-weight: 700; } /* Unkempt's own bold */
 .phone.night .tut-text { color: #e7ebdf; }
+/* hints below it while it sleeps (D148, src/ui/sleephints.js): the tutorial's text, slower fades,
+   clear of the home indicator */
+.sleep-hint { padding-bottom: env(safe-area-inset-bottom, 0px); transition: opacity 1s ease-in-out, color 2.5s ease-in-out; }
 .egg {
   position: absolute;
   inset: 0;
