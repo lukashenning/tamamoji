@@ -269,13 +269,15 @@ at the same step. Each step accepts only its own input (tap on the egg = ✓, ta
 2. "Tamamoji sind Wesen, … Tippe neben das Ei …" — tap beside it.
 3. "Hm? Dein Tamamoji will noch etwas im Ei bleiben? …" — it says 🥚; swipe.
 4. "Es langweilt sich. …" — it says 🍳; the keyboard comes in with 16 × 🐣; tap one.
-5. "Dein Tamamoji hat geantwortet. …" — your 🐣, its ⏲️; any key or gesture goes on.
+5. "Mit jedem Emoji lernt das Tamamoji dazu. …" — your 🐣, its ⏲️; only a key goes on (gestures do
+   nothing here, D147).
 6. "Auch Lob, Schelte oder einfaches Zuhören …" — no keyboard; all three hints at once, each
    disappears when done; the egg answers each of your signs with one of 🥚 ⏲️ 🐣 🍳; all three go on.
 7. "Wenn es müde ist, schläft das Tamamoji einfach ein. …" — it sleeps (night sky, a few clouds,
    dreams of 🥚 ⏲️ 🐣 🍳 with dream sounds); tap the egg to wake it.
-8. "Nanu? Es schlüpft!" — the egg cracks (one cracking drawing, wobbling); a tap
-   on or beside it hatches it: the creature is made, the hour's keyboard comes in, the game begins.
+8. "Nanu? Es schlüpft!" — the egg cracks (one cracking drawing, wobbling); it takes no input and
+   hatches by itself 5 s after the text (D147): the creature is made, the hour's keyboard comes in, the
+   game begins.
 
 Your ✓ ✗ ❓ sound and show above the egg as in the game (waking it counts as your ❓), and its 🥚 🍳 ⏲️
 have their melodies. Mic mode isn't available during the tutorial.
@@ -284,9 +286,9 @@ How it looks (D127): entering it, the screen first turns blank (the creature, it
 go, night turns to day); only then does the first step show. Each step's text is below the egg,
 left-aligned, across the screen's width (22 px margin each side), outside the layout (if it would reach under the keyboard, the egg, its signs and the
 text are lifted just enough, visually only). The text comes once the screen has settled: after the
-night has come in (sleep step) or the keyboard has slid in. The hint circles come 5 s after the text, in gbc1
+night has come in (sleep step) or the keyboard has slid in. The hint circles come 1 s after the text (D147; was 5 s), in gbc1
 colours (green #5f703a, blue #456889, red #b9676d), slow and gentle; the red swipe covers 200 px (D129).
-While it hatches it shows one cracking egg, picked at random. The tap that hatches it makes the
+While it hatches it shows one cracking egg, picked at random. Hatching makes the
 creature at once: the text goes and the creature takes the egg's place right away. Two corrections to the user's texts: "müde" (lower case) and "zur Verfügung".
 
 ## Copy and sounds (D128)
@@ -314,7 +316,7 @@ small screens made smaller (down to 170 px), then the text (down to 16 px) — D
 ## Menu and farewell letter (D140)
 
 Tapping the logo slides a sheet up from below (`src/ui/menu.js`), with left-aligned items and icons:
-**Mic-Mode** (microphone; not shown in the tutorial), **Freunde einladen** (share icon; opens the
+**Mic-Modus** (microphone; not shown in the tutorial), **Freunde einladen** (share icon; opens the
 phone's share sheet with the game's link, e.g. for WhatsApp; phones only allow it on https, so not on
 the local network address; elsewhere the link is copied) and **Neues Tamamoji** (one of the egg
 drawings as icon, in red). The sheet is off-white like the day background, the items have no box. The
@@ -331,7 +333,7 @@ from the lower edge to the middle (2.4 s), and only then does the text appear be
 next one.
 In the tutorial (no creature yet), "Ja sicher" simply starts it again.
 
-In mic mode a hint next to the sound wave ("Nähere dich einem anderen Tamamoji im Mic-Mode und mach den
+In mic mode a hint next to the sound wave ("Nähere dich einem anderen Tamamoji im Mic-Modus und mach den
 Ton laut.") fades away after 10 s. The tutorial's keyboard is a real random set of the hour (16
 emojis drawn when it first appears, kept on reload); the key you feed it shows again before its answer.
 
@@ -368,4 +370,14 @@ first paint, and after loading the theme-color tag is changed briefly so Safari 
 D146: the edge strips and the theme-color re-read are gone again. Instead the loading screen is pure
 black (was a night sky): Safari samples its bar colour while the loading screen is up and keeps it, as
 the game never scrolls, so the bars stay black without anything at the edges.
+
+D147: sound like a video's: on iPhones, web sound counts as "ambient" by default, so the mute switch
+silences it; the game sets the page's audio session to "playback" (`navigator.audioSession`, Safari 17+)
+before it makes its audio context, so its sound plays with the switch on mute (mic mode already did this
+with "play-and-record", and now goes back to "playback" when it ends). Side effect: like a video, its
+sound pauses music playing from other apps. Tutorial: hints 1 s after the text; step 5 takes only a key
+(no gestures), step 8 hatches by itself 5 s after its text. New copy (assets/copy.md): step 3 "Wische
+einmal quer über den Bildschirm", step 5 without "Es hat geantwortet.", step 6 with "Das Tamamoji prägt
+sich die Abfolge von Emojis ein.", step 7 "Dein Tamamoji ist eingeschlafen. …"; "Mic-Modus" for
+"Mic-Mode".
 

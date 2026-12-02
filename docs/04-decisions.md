@@ -150,3 +150,4 @@
 | D144 | 2026-12-02 | Edge strips catch taps and are 4 px tall (Safari hit-tests the edges for its bar colour). The sound note vanishes at once on the first tap. | accepted | user |
 | D145 | 2026-12-02 | Black bars on iOS 26 Safari: edge strips 12 px tall (mostly off-screen, as Safari needs > ~10 px), shown from the first paint; after loading the theme-color tag is flipped to make Safari re-read its colour. | accepted | user |
 | D146 | 2026-12-02 | No edge strips and no theme-color re-read (D143–D145 undone); the loading screen is pure black instead of a night sky, so iOS 26 Safari samples black for its bars while it loads and keeps it. | accepted | user |
+| D147 | 2026-12-02 | Sound plays with the iPhone's mute switch on (audio session "playback", like a video; Safari 17+). Tutorial: hints 1 s after the text; step 5 only takes a key; step 8 hatches by itself after 5 s (no input). New copy for steps 3, 5, 6, 7; "Mic-Modus". | accepted | user |
