@@ -76,6 +76,7 @@ function append(entry) {
   if (entry.tok === SLEEP) {
     s.dreamShown = -1;
     s.wakeAt = null;
+    if (s.mic) setMic(false); // falling asleep ends mic mode (D132)
   }
   if (entry.tok === WAKE) {
     s.clock.warp = 1; // back to normal time when it wakes up

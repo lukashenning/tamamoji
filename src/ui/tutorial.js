@@ -20,6 +20,7 @@ const CHICK = '🐣';
 const DREAMS = ['🥚', '⏲️', CHICK, '🍳'];
 const SOUND = { egg: YES, beside: ASK, swipe: NO };
 const GREETING = [72, 74, 76, 77, 79]; // C D E F G (MIDI)
+const TEXT_MARGIN = 22; // px left and right of the step's text
 
 const STEPS = [
   {
@@ -184,6 +185,7 @@ export function buildTutorial(state, ui) {
    * above). Measured once things have settled.
    */
   function fit() {
+    text.style.width = `${ui.stage.clientWidth - 2 * TEXT_MARGIN}px`; // the screen's width, less a margin
     const bottom = ui.stage.getBoundingClientRect().bottom;
     const over = text.getBoundingClientRect().bottom + lift + 10 - bottom;
     lift = Math.max(0, Math.ceil(over));
@@ -293,7 +295,20 @@ export function buildTutorial(state, ui) {
       if (!state.done.includes(kind)) state.done.push(kind);
       save();
       hintLayer.querySelector(`[data-kind="${kind}"]`)?.classList.add('gone');
-      if (state.done.length < step.hints.length) return;
+      // it answers each of your signs with one of its own (🥚 ⏲️ 🐣 🍳), as in the game
+      const last = state.done.length >= step.hints.length;
+      busy = true;
+      return void setTimeout(() => {
+        if (ended) return;
+        const tok = DREAMS[Math.floor(Math.random() * DREAMS.length)];
+        addSign(tok, false);
+        ui.melody(tok, DEFAULT_VOICE, CREATURE_VOLUME);
+        busy = false;
+        if (last) {
+          clearTimeout(hintTimer);
+          advance();
+        }
+      }, 900);
     }
     hintLayer.querySelectorAll('.hint').forEach((h) => h.classList.add('gone'));
     clearTimeout(hintTimer); // a hint not shown yet won't come any more

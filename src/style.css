@@ -10,6 +10,8 @@
   --p: #e3f0fb;
   --accent: #b5838d;
   --emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  /* the game's text (D132): Combo (Google Fonts), the system font until it has loaded */
+  --font: 'Combo', ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -167,7 +169,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overflow: hidden;
   transition: height 1.6s cubic-bezier(0.45, 0, 0.25, 1); /* a calm slide into and out of sleep */
 }
-.phone { user-select: none; -webkit-user-select: none; isolation: isolate; }
+.phone { user-select: none; -webkit-user-select: none; isolation: isolate; font-family: var(--font); }
 /* while it sleeps the game turns into a night sky (deep blue, lighter towards the bottom, not black);
    it fades in and out */
 .phone::before {
@@ -442,15 +444,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* the step's text, below the egg, outside the layout */
 .tut-text {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 22px);
   left: 50%;
   z-index: 4; /* above the clouds */
   box-sizing: border-box;
-  width: min(360px, calc(100vw - 32px));
-  padding: 0 6px;
+  width: calc(100vw - 44px); /* tutorial.js sets the stage's width less the margin */
   transform: translateX(-50%);
   text-align: left;
-  font: 17px/1.42 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font: 17px/1.42 var(--font);
   color: var(--ink);
   opacity: 0;
   pointer-events: none;

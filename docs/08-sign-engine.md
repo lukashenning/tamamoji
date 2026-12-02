@@ -270,8 +270,8 @@ at the same step. Each step accepts only its own input (tap on the egg = ✓, ta
 3. "Hm? Dein Tamamoji will noch etwas im Ei bleiben? …" — it says 🥚; swipe.
 4. "Es langweilt sich. …" — it says 🍳; the keyboard comes in with 16 × 🐣; tap one.
 5. "Dein Tamamoji hat geantwortet. …" — your 🐣, its ⏲️; any key or gesture goes on.
-6. "Auch Lob (Antippen), Schelte (Wischen) oder Fragen (Danebentippen) …" — no keyboard; all three
-   hints at once, each disappears when done; all three go on.
+6. "Auch Lob, Schelte oder einfaches Zuhören …" — no keyboard; all three hints at once, each
+   disappears when done; the egg answers each of your signs with one of 🥚 ⏲️ 🐣 🍳; all three go on.
 7. "Wenn es müde ist, schläft das Tamamoji einfach ein. …" — it sleeps (night sky, a few clouds,
    dreams of 🥚 ⏲️ 🐣 🍳 with dream sounds); tap the egg to wake it.
 8. "Nanu? Es schlüpft!" — the egg cracks (one cracking drawing, wobbling); a tap
@@ -282,7 +282,7 @@ have their melodies. Mic mode isn't available during the tutorial.
 
 How it looks (D127): entering it, the screen first turns blank (the creature, its signs and the keyboard
 go, night turns to day); only then does the first step show. Each step's text is below the egg,
-left-aligned, outside the layout (if it would reach under the keyboard, the egg, its signs and the
+left-aligned, across the screen's width (22 px margin each side), outside the layout (if it would reach under the keyboard, the egg, its signs and the
 text are lifted just enough, visually only). The text comes once the screen has settled: after the
 night has come in (sleep step) or the keyboard has slid in. The hint circles come 5 s after the text, in gbc1
 colours (green #5f703a, blue #456889, red #b9676d), slow and gentle; the red swipe covers 200 px (D129).
@@ -303,3 +303,5 @@ The creature's melodies play at 70% (`CREATURE_VOLUME`), yours as before. When t
 a new tutorial it greets you with five notes up a major scale (C D E F G, 0.75 s), without a sign; a
 new tutorial also turns the dream sounds on.
 
+Falling asleep ends mic mode (D132). The game's text uses the font Combo (Google Fonts, loaded without
+holding up the first paint; the system font until it is there); the lab panel keeps the system font.
