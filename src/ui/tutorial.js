@@ -13,54 +13,57 @@ import { YES, NO, ASK } from '../core/tokens.js';
 import { DEFAULT_VOICE, PLAYER_VOICE } from '../core/voice.js';
 import { fillSign } from './signs.js';
 import { saveTutorial } from './store.js';
+import { CREATURE_VOLUME } from './sound.js';
+import { tHTML } from './copy.js';
 
 const CHICK = '🐣';
 const DREAMS = ['🥚', '⏲️', CHICK, '🍳'];
 const SOUND = { egg: YES, beside: ASK, swipe: NO };
+const GREETING = [72, 74, 76, 77, 79]; // C D E F G (MIDI)
 
 const STEPS = [
   {
-    text: 'Da ist es, dein Tamamoji!<br>Noch ist es nicht geschlüpft. Aber bald.<br>Tippe es an, um ihm gut zuzureden.',
+    text: 'tutorial.1', // assets/copy.md
     accept: ['egg'],
     hints: ['egg'],
   },
   {
-    text: 'Tamamoji sind Wesen, die aus Eiern schlüpfen und sich von Symbolen ernähren.<br>Tippe neben das Ei, um auf ein Lebenszeichen zu warten.',
+    text: 'tutorial.2', // assets/copy.md
     accept: ['beside'],
     hints: ['beside'],
   },
   {
-    text: 'Hm? Dein Tamamoji will noch etwas im Ei bleiben?<br>Wische über den Bildschirm, um es zurechtzuweisen.',
+    text: 'tutorial.3', // assets/copy.md
     accept: ['swipe'],
     hints: ['swipe'],
     says: '🥚',
   },
   {
-    text: 'Es langweilt sich.<br>Dir stehen jede Stunde 16 frische Emoji zur Verfügung, um es zu füttern. Versuch es!',
+    text: 'tutorial.4', // assets/copy.md
     accept: ['pick'],
     keys: true,
     says: '🍳',
   },
   {
-    text: 'Dein Tamamoji hat geantwortet. Mit jedem Zeichen lernt es dazu. Wenn du es regelmäßig fütterst, wächst es und verändert sich.<br>Mach weiter!',
+    text: 'tutorial.5', // assets/copy.md
     accept: ['pick', 'egg', 'beside', 'swipe'],
     keys: true,
     says: '⏲️',
     fed: true, // your 🐣 is shown before its answer
   },
   {
-    text: 'Auch Lob (Antippen), Schelte (Wischen) oder Fragen (Danebentippen) hilft, dem Tamamoji etwas zu erklären.<br>Versuch es!',
+    text: 'tutorial.6', // assets/copy.md
     accept: ['egg', 'beside', 'swipe'],
     hints: ['egg', 'beside', 'swipe'],
     all: true, // each once, in any order
   },
   {
-    text: 'Wenn es müde ist, schläft das Tamamoji einfach ein. Bei großer Erschöpfung benötigt es bis zu einer Stunde Schlaf.<br>Tipp es an, um es vorher aufzuwecken.',
+    text: 'tutorial.7', // assets/copy.md
     accept: ['egg'],
     asleep: true,
   },
   {
-    text: 'Nanu? Es schlüpft!',
+    text: 'tutorial.8', // assets/copy.md
     accept: ['egg', 'beside'],
     hatching: true,
   },
@@ -219,7 +222,7 @@ export function buildTutorial(state, ui) {
     if (fresh) {
       if (step.says) {
         addSign(step.says, false);
-        ui.melody(step.says, DEFAULT_VOICE);
+        ui.melody(step.says, DEFAULT_VOICE, CREATURE_VOLUME);
       }
     } else {
       if (step.fed) addSign(CHICK, true);
@@ -232,7 +235,7 @@ export function buildTutorial(state, ui) {
     // the text comes once the screen has settled: after the night has come in, or the keyboard
     textTimer = setTimeout(
       () => {
-        text.innerHTML = step.text;
+        text.innerHTML = tHTML(step.text);
         fit();
         text.classList.add('shown');
         setTimeout(fit, 1700); // again, once the keyboard has slid away (if it did)
@@ -249,6 +252,8 @@ export function buildTutorial(state, ui) {
     begun = true;
     await ready;
     egg.classList.add('in');
+    // the very first time it appears, the egg greets you: five notes up a major scale (no sign)
+    if (!state.started) ui.notes(GREETING, DEFAULT_VOICE, CREATURE_VOLUME, 750);
     show(state.step === 0 && !state.started);
     state.started = true;
     save();

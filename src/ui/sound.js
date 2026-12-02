@@ -239,6 +239,23 @@ export function playMelody(tok, voice = DEFAULT_VOICE, volume = 1, octave = 0, {
   });
 }
 
+/** How loud the creature's own melodies are while it is awake (yours stay as they are), D128. */
+export const CREATURE_VOLUME = 0.7;
+
+/**
+ * Play notes given as MIDI numbers (a melody that is no sign: the egg's greeting, D128), one per
+ * step, in `durationMs` overall.
+ */
+export function playNotes(midis, voice = DEFAULT_VOICE, volume = CREATURE_VOLUME, durationMs = 750) {
+  if (!enabled) return;
+  const ac = audio();
+  if (!ac) return;
+  const step = durationMs / midis.length / 1000;
+  const t0 = ac.currentTime + 0.02;
+  busyUntil = Math.max(busyUntil, performance.now() + 20 + durationMs + 450);
+  midis.forEach((m, i) => playNote(ac, masterOut(ac), 440 * Math.pow(2, (m - 69) / 12), t0 + i * step, step, voice, volume));
+}
+
 // ── dreams: a very quiet glockenspiel in a soft, roomy space ──
 export const GLOCK_VOICE = { rich: 0.08, struck: 1, metal: 0.5, length: 1, hollow: 0, glide: 0, breath: 0, wobble: 0, chorus: 0, decay: 0.55 };
 

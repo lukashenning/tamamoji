@@ -8,6 +8,7 @@
 import { MelodyListener } from '../core/hearing.js';
 import { audioContext, playingNow } from './sound.js';
 import { fillSign } from './signs.js';
+import { t } from './copy.js';
 
 const WINDOW = 1024; // samples analysed at a time (~21 ms at 48 kHz)
 const HOP = 512; // analysed every this many samples (~10 ms)
@@ -15,7 +16,7 @@ const HISTORY_MS = 3000; // the picture shows the last 3 seconds
 
 export function buildMic(panel, { onSign, onExit }) {
   panel.innerHTML = `
-    <label class="mic-switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span><span class="mic-label">Mic</span></label>
+    <label class="mic-switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span><span class="mic-label">${t('menu.mic') || 'Mic'}</span></label>
     <canvas class="mic-view"></canvas>
     <div class="mic-note"></div>
     <div class="mic-heard"></div>`;
@@ -52,7 +53,7 @@ export function buildMic(panel, { onSign, onExit }) {
     note.textContent = '';
     heardEl.textContent = '';
     if (!navigator.mediaDevices?.getUserMedia) {
-      note.textContent = 'No microphone here (it needs the https site).';
+      note.textContent = t('mic.none');
       return false;
     }
     try {
@@ -61,7 +62,7 @@ export function buildMic(panel, { onSign, onExit }) {
       // the browser's speech processing (noise suppression, automatic volume) would bend the tones
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     } catch (e) {
-      note.textContent = 'The microphone is not allowed.';
+      note.textContent = t('mic.denied');
       return false;
     }
     const ac = audioContext();

@@ -12,9 +12,14 @@ import { buildPanel } from './ui/panel.js';
 import { buildCreature } from './ui/creature.js';
 import { buildMic } from './ui/mic.js';
 import { fillSign } from './ui/signs.js';
-import { playMelody, playDreamMelody, dreamSoundOn, setDreamSound, setDreaming, unlockAudio, setSound, soundOn, playingNow } from './ui/sound.js';
+import { playMelody, playNotes, playDreamMelody, dreamSoundOn, setDreamSound, setDreaming, unlockAudio, setSound, soundOn, playingNow, CREATURE_VOLUME } from './ui/sound.js';
 import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile, loadTutorial, saveTutorial, clearTutorial, clearCreature } from './ui/store.js';
 import { buildTutorial, newTutorial } from './ui/tutorial.js';
+import { loadCopy, applyCopy, t } from './ui/copy.js';
+
+// the game's texts first (assets/copy.md, D128): the page's and the tutorial's
+await loadCopy();
+applyCopy();
 
 // ── clock (with fast-forward for testing) ──
 class Clock {
@@ -179,7 +184,7 @@ function tick() {
       if (e < p.sleepyBelow && Math.random() < p.nodOffMax * ((p.sleepyBelow - e) / p.sleepyBelow) ** 2) append({ t: now, who: 'S', tok: SLEEP });
       else {
         append({ t: now, who: 'C', tok: ASK });
-        playMelody(ASK, voiceFor(m.seats));
+        playMelody(ASK, voiceFor(m.seats), CREATURE_VOLUME);
       }
       s.callAfter = 5000 + Math.random() * 5000;
     } else if (m.turn === 'C') {
@@ -189,7 +194,7 @@ function tick() {
         const d = m.decide(Math.random, now);
         s.why = d.why;
         append({ t: now, who: d.tok === SLEEP ? 'S' : 'C', tok: d.tok, ...(d.m ? { m: d.m } : {}) });
-        if (d.tok !== SLEEP) playMelody(d.tok, voiceFor(m.seats));
+        if (d.tok !== SLEEP) playMelody(d.tok, voiceFor(m.seats), CREATURE_VOLUME);
       }
     }
   } else if (m.sleep) {
@@ -555,6 +560,7 @@ const tutorialUI = {
   dream: spawnDream,
   dreamMs: () => s.params.dreamIntervalSec * 1000,
   melody: playMelody,
+  notes: playNotes,
   hatch,
 };
 
@@ -580,7 +586,12 @@ function startTutorial(saved, beginAfter = null) {
   s.why = null;
   s.replyAt = s.wakeAt = null;
   const state = saved || newTutorial();
-  if (!saved) saveTutorial(state);
+  if (!saved) {
+    saveTutorial(state);
+    // a new tutorial turns the dream sounds on (it shows them in its sleep step)
+    setDreamSound(true);
+    drawMute();
+  }
   s.tut = buildTutorial(state, tutorialUI);
   if (beginAfter !== null) {
     const tut = s.tut;
@@ -737,7 +748,7 @@ function drawMute() {
   muteBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${SPEAKER}${
     on ? '<path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/>' : '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>'
   }</svg>`;
-  muteBtn.setAttribute('aria-label', on ? 'Mute dream sounds' : 'Unmute dream sounds');
+  muteBtn.setAttribute('aria-label', t(on ? 'dreams.mute' : 'dreams.unmute'));
 }
 drawMute();
 // its own taps must not reach the stage (where a tap would wake the creature)

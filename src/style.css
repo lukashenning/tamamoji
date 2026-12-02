@@ -370,7 +370,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .confirm-egg { font: 40px/1 var(--emoji); }
 .confirm-card p { margin: 10px 0 16px; font-size: 15px; font-weight: 600; }
-.confirm-card p span { font-size: 13px; font-weight: 400; color: var(--dim); }
+.confirm-card p .note { font-size: 13px; font-weight: 400; color: var(--dim); }
 .confirm-buttons { display: flex; gap: 8px; }
 .confirm-buttons button {
   flex: 1;

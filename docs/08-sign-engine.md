@@ -288,3 +288,17 @@ night has come in (sleep step) or the keyboard has slid in. The hint circles com
 While it hatches it shows one cracking egg, picked at random. The tap that hatches it makes the
 creature at once: the text goes and the creature takes the egg's place right away. Two corrections to the user's texts: "müde" (lower case) and "zur Verfügung".
 
+## Copy and sounds (D128)
+
+All texts the game shows are in `assets/copy.md`: one `## key` per text with a `### de` and a `### en`
+block (lines starting with `>` are notes); `language: de` at the top picks the language, and a text
+missing in it falls back to its other version. The game reads it when it starts (`src/ui/copy.js`;
+`data-copy` / `data-copy-aria` in `index.html`, the tutorial's texts `tutorial.1`…`8`); the loading
+screen reads its "loading" text from it too. German is filled in everywhere (the former English UI
+texts were translated; they are kept as the English versions), English for the tutorial is still to
+come. The lab panel (desktop testing) stays English.
+
+The creature's melodies play at 70% (`CREATURE_VOLUME`), yours as before. When the egg first appears in
+a new tutorial it greets you with five notes up a major scale (C D E F G, 0.75 s), without a sign; a
+new tutorial also turns the dream sounds on.
+

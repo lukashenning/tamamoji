@@ -62,8 +62,9 @@ back without being asked. Prefer tuning existing parameters.
   message; tag versions (`v0.10`, …, `v1.0`); push only when the user asks. Repo-local author
   identity is a placeholder (`lukas@tamagoji.local`).
 - **Everything in English**: code, comments, docs, conversation. (The original notes were German;
-  the translation lives in `docs/01-vision.md`.) Exception: in-game UI labels the user specified in
-  German (none are shown any more since 2026-11-25; the keyboard has no labels).
+  the translation lives in `docs/01-vision.md`.) Exception: the game's copy (what players read) is in
+  `assets/copy.md`, German first with room for English (D128); `language: de` there picks the language.
+  Any new text the game shows goes into that file, not into the code.
 - The user has **little ML background**. Explain ML concepts in plain language, give a clear
   recommendation with pros/cons, and prefer approaches that can be shown in experiments over theory.
 - Concept work lives in `docs/`. Keep it current:

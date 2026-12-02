@@ -70,11 +70,11 @@
     <div id="boot" aria-live="polite">
       <div class="sky"></div>
       <div class="boot-logo" id="boot-logo" aria-label="Tamamoji"></div>
-      <div class="status"><div class="spinner" aria-hidden="true"></div><div>Loading...</div></div>
+      <div class="status"><div class="spinner" aria-hidden="true"></div><div id="boot-text">Lädt...</div></div>
     </div>
     <main class="layout">
       <section class="phone">
-        <button class="logo" id="logo" type="button" aria-label="Tamamoji: menu">
+        <button class="logo" id="logo" type="button" aria-label="Tamamoji: menu" data-copy-aria="logo">
           <span class="logo-mark" aria-hidden="true"></span>
         </button>
         <div class="stage">
@@ -87,18 +87,18 @@
         </div>
         <div class="palette-wrap" id="palette-wrap"><div class="kb-inner"><div class="palette" id="palette"></div><div class="mic-panel" id="mic-panel" hidden></div></div></div>
         <div class="confirm" id="menu" hidden>
-          <div class="confirm-card menu-card" role="dialog" aria-modal="true" aria-label="Menu">
-            <button type="button" id="menu-mic">Mic</button>
-            <button type="button" id="menu-new">New creature</button>
+          <div class="confirm-card menu-card" role="dialog" aria-modal="true" aria-label="Menu" data-copy-aria="menu">
+            <button type="button" id="menu-mic" data-copy="menu.mic">Mic</button>
+            <button type="button" id="menu-new" data-copy="menu.new">New creature</button>
           </div>
         </div>
         <div class="confirm" id="confirm" hidden>
           <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-text">
             <div class="confirm-egg">🥚</div>
-            <p id="confirm-text">Start over with a new creature?<br /><span>The current one will be gone.</span></p>
+            <p id="confirm-text"><span data-copy="confirm.question">Start over with a new creature?</span><br /><span class="note" data-copy="confirm.note">The current one will be gone.</span></p>
             <div class="confirm-buttons">
-              <button type="button" id="confirm-no">Keep it</button>
-              <button type="button" id="confirm-yes" class="danger">New creature</button>
+              <button type="button" id="confirm-no" data-copy="confirm.keep">Keep it</button>
+              <button type="button" id="confirm-yes" class="danger" data-copy="confirm.new">New creature</button>
             </div>
           </div>
         </div>
@@ -113,6 +113,19 @@
         var html = document.documentElement;
         if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) html.classList.add('game-only');
         var box = document.getElementById('boot-logo');
+        // the loading text in the chosen language, from the copy file (assets/copy.md, D128)
+        fetch('assets/copy.md')
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (md) {
+            var lang = (md.match(/^language:\s*(\w+)/im) || [])[1] || 'de';
+            var part = md.split(/^## loading\s*$/m)[1];
+            if (!part) return;
+            part = part.split(/^## /m)[0];
+            var text = (part.split(new RegExp('^### ' + lang + '\\s*$', 'm'))[1] || '').split(/^###/m)[0];
+            text = text.split('\n').filter(function (l) { return l.trim() && l.charAt(0) !== '>'; }).join(' ');
+            if (text) document.getElementById('boot-text').textContent = text;
+          })
+          .catch(function () {});
         function game() {
           var css = document.createElement('link');
           css.rel = 'stylesheet';
