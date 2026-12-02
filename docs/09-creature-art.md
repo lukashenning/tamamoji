@@ -173,4 +173,8 @@ spinner and "Loading..." below it. The setup runs in `index.html` before the fir
 the phone layout already, so nothing jumps). Once the creature's art (`parts.json`) has loaded, and at
 least 0.7 s after start, the sky fades away (1.4 s) to the day, or to the same night sky if it sleeps,
 and the logo glides up to its place and normal size; its colour fades to dark grey by day.
+The game waits two frames before it replays the history (which can take a moment for a long one), so
+the loading screen is on screen first; the logo is preloaded. The browser's bar colour (theme-color)
+is not touched while loading: it only follows sleep (night blue) and waking (light), by replacing the
+tag (iPhones don't always notice a changed one).
 

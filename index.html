@@ -7,7 +7,8 @@
     <meta name="theme-color" content="#f8f8f8" id="theme-color" />
     <title>Tamamoji</title>
     <link rel="manifest" href="manifest.json" />
-    <link rel="preload" href="assets/logo.svg" as="image" />
+    <!-- the logo (a CSS mask, fetched in CORS mode, hence crossorigin) comes first: the loading screen shows it -->
+    <link rel="preload" href="assets/logo.svg" as="image" crossorigin />
     <link rel="stylesheet" href="src/style.css" />
   </head>
   <body>
@@ -56,7 +57,6 @@
           if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) html.classList.add('game-only');
           html.classList.add('loading');
           phone.classList.add('loading');
-          document.getElementById('theme-color').content = '#161d3a';
           var S = 0.6; // the logo's size while loading
           function place() {
             if (!phone.classList.contains('loading')) return removeEventListener('resize', place);

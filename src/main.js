@@ -436,8 +436,24 @@ function sleepClouds(tiredness, asleep) {
   // the page and the browser's bars too (CSS: .game-only.night)
   if (document.documentElement.classList.contains('night') !== asleep) {
     document.documentElement.classList.toggle('night', asleep);
-    document.getElementById('theme-color').content = asleep ? '#161d3a' : '#f8f8f8';
+    setTheme(asleep);
   }
+}
+
+/**
+ * The browser's bar colour (theme-color): the night sky's blue while it sleeps, else the light game
+ * colour. The tag is replaced rather than changed: iPhones (especially the home-screen app) don't
+ * always notice a changed one.
+ */
+function setTheme(night) {
+  const color = night ? '#161d3a' : '#f8f8f8';
+  const old = document.getElementById('theme-color');
+  if (old.content === color) return;
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.id = 'theme-color';
+  meta.content = color;
+  old.replaceWith(meta);
 }
 
 /** Milliseconds between new clouds, so that about cloudWant are on the stage at a time. */
@@ -688,6 +704,10 @@ addEventListener('keydown', (e) => {
 });
 applyLayout();
 
+// let the loading screen (index.html) appear first: replaying a long history can keep the browser busy
+// for a moment, and it would otherwise draw nothing until then (two frames, so it is surely on screen;
+// the pause also lets Safari, which waits for the page's scripts before it draws, show it)
+await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 load(loadCreature() || newCreature(Date.now(), s.params));
 setInterval(tick, 100);
 setInterval(() => gameOnly() || updatePanel(s), 400);
@@ -697,7 +717,6 @@ updatePanel(s);
 // the loading screen (index.html, D124) ends once the creature's art has loaded, shown for at least a
 // moment so it doesn't just flicker: the night sky fades away (to the day, or the same night sky if it
 // sleeps), the logo glides up to its place
-const shownSince = performance.now();
 look.ready.then(() => {
   setTimeout(() => {
     tick(); // its look and sleep state are in place under the loading sky
@@ -705,8 +724,7 @@ look.ready.then(() => {
       const html = document.documentElement;
       html.classList.remove('loading');
       document.querySelector('.phone').classList.remove('loading');
-      document.getElementById('theme-color').content = html.classList.contains('night') ? '#161d3a' : '#f8f8f8';
       setTimeout(() => document.getElementById('loading').remove(), 1600);
     });
-  }, Math.max(0, 700 - (performance.now() - shownSince)));
+  }, Math.max(0, 700 - performance.now())); // performance.now() counts from the page's start
 });
