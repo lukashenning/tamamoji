@@ -6,7 +6,7 @@
 // network address (http://192.168.…) browsers don't allow it.
 
 import { MelodyListener } from '../core/hearing.js';
-import { audioContext, playingNow } from './sound.js';
+import { audioContext, playingNow, playbackSession } from './sound.js';
 import { fillSign } from './signs.js';
 import { t } from './copy.js';
 
@@ -129,7 +129,7 @@ export function buildMic(panel, { onSign, onExit }) {
     stream?.getTracks().forEach((t) => t.stop());
     stream = source = proc = sink = listener = null;
     trace.length = 0;
-    if (navigator.audioSession) navigator.audioSession.type = 'auto';
+    playbackSession(); // back to sound that ignores the mute switch (D147)
   }
 
   // the picture: the loudness as a soft line over the last seconds, the heard notes as dots

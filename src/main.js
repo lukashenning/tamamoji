@@ -699,7 +699,7 @@ const handlers = {
   },
 };
 
-// ── logo: the menu (D140, src/ui/menu.js): Mic-Mode · Freunde einladen · Neues Tamamoji ──
+// ── logo: the menu (D140, src/ui/menu.js): Mic-Modus · Freunde einladen · Neues Tamamoji ──
 const menu = buildMenu(document.getElementById('sheet'), {
   onMic: () => setMic(true),
   onRelease: release,

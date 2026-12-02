@@ -54,10 +54,22 @@ let busyUntil = 0; // performance.now() until which this device is making sound 
 /** Is this device playing (or just played) a melody? Mic mode ignores what it hears meanwhile. */
 export const playingNow = () => performance.now() < busyUntil;
 
+/**
+ * Sound like a video's (D147): on iPhones, web sound counts as "ambient" by default and the mute switch
+ * silences it; as "playback" it plays even with the switch on mute (as videos and mic mode do). Set
+ * before the audio context is made (Safari 17+; older ones keep the default).
+ */
+export function playbackSession() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch {}
+}
+
 function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    playbackSession();
     ctx = new AC();
   }
   if (ctx.state !== 'running') ctx.resume(); // 'suspended', or 'interrupted' on iPhone

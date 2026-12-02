@@ -50,7 +50,7 @@ const STEPS = [
   },
   {
     text: 'tutorial.5', // assets/copy.md
-    accept: ['pick', 'egg', 'beside', 'swipe'],
+    accept: ['pick'], // only a key (no gestures here)
     keys: true,
     says: '⏲️',
     fed: true, // your 🐣 is shown before its answer
@@ -68,7 +68,7 @@ const STEPS = [
   },
   {
     text: 'tutorial.8', // assets/copy.md
-    accept: ['egg', 'beside'],
+    accept: [], // no input: it hatches by itself, 5 s after the text
     hatching: true,
   },
 ];
@@ -117,6 +117,7 @@ export function buildTutorial(state, ui) {
   let textTimer = 0;
   let layoutTimer = 0;
   let hintTimer = 0;
+  let hatchTimer = 0;
   let dreamTimer = 0;
   const color = inkColor(GBC1[state.color % GBC1.length]);
   const ready = loadEggs().then((a) => (art = a));
@@ -244,6 +245,7 @@ export function buildTutorial(state, ui) {
     clearTimeout(layoutTimer);
     clearTimeout(textTimer);
     clearTimeout(hintTimer);
+    clearTimeout(hatchTimer);
     clearInterval(dreamTimer);
     const hadText = text.classList.contains('shown');
     text.classList.remove('shown');
@@ -293,8 +295,10 @@ export function buildTutorial(state, ui) {
           () => {
             text.classList.add('shown');
             soundNote.classList.toggle('shown', state.step === 0 && soundNote.style.display !== 'none');
-            // the hints come a while after the text (5 s)
-            hintTimer = setTimeout(() => showHints(step.hints), 5000);
+            // the hints come a while after the text (1 s)
+            hintTimer = setTimeout(() => showHints(step.hints), 1000);
+            // the last step: it hatches by itself, 5 s after the text (the creature takes the egg's place)
+            if (step.hatching) hatchTimer = setTimeout(() => !ended && !busy && ((busy = true), ui.hatch()), 5000);
           },
           turnsNight && step.asleep ? 2600 : keysMove || moved ? 1700 : 300,
         );
@@ -333,11 +337,6 @@ export function buildTutorial(state, ui) {
   function input(kind, tok) {
     const step = STEPS[state.step];
     if (!begun || busy || !art || !step.accept.includes(kind)) return;
-    if (step.hatching) {
-      // it hatches: the text goes and the creature takes the egg's place, right away
-      busy = true;
-      return void ui.hatch();
-    }
     soundNote.style.display = 'none'; // gone at once (it would overlap your ✓)
     // your sign, shown and played as in the game (waking it counts as your ❓, as in the game)
     const sign = step.asleep ? ASK : SOUND[kind];
@@ -389,6 +388,7 @@ export function buildTutorial(state, ui) {
     removeEventListener('resize', onResize);
     clearTimeout(textTimer);
     clearTimeout(hintTimer);
+    clearTimeout(hatchTimer);
     clearInterval(dreamTimer);
     phone.classList.remove('tutorial');
     wrap.style.transform = signs.style.transform = '';

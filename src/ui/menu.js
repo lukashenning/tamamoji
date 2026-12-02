@@ -1,4 +1,4 @@
-// The menu (D140): tapping the logo slides a sheet up from below. Items: Mic-Mode, Freunde einladen
+// The menu (D140): tapping the logo slides a sheet up from below. Items: Mic-Modus, Freunde einladen
 // (the phone's share dialog with the game's link), Neues Tamamoji (in red; asks in the same sheet, the
 // sheet's height changing smoothly). Its ✗ (top right) closes it, as do a tap beside it and Escape.
 

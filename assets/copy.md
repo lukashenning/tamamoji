@@ -33,7 +33,7 @@ Tamamoji: menu
 ## menu.mic
 > Menu: switch on mic mode.
 ### de
-Mic-Mode
+Mic-Modus
 ### en
 Mic mode
 
@@ -122,7 +122,7 @@ Mic
 ## mic.hint
 > Shown in mic mode next to the sound wave, fading away after 10 seconds.
 ### de
-Nähere dich einem anderen Tamamoji im Mic-Mode und mach den Ton laut.
+Nähere dich einem anderen Tamamoji im Mic-Modus und mach den Ton laut.
 ### en
 Come close to another Tamamoji in mic mode and turn the sound up.
 
@@ -162,7 +162,7 @@ Tamamoji sind kleine Wesen, die sich von Emoji ernähren. **Tippe neben das Ei**
 ## tutorial.3
 > Tutorial step 3: it says 🥚; swipe.
 ### de
-Was? Es will das Ei nicht verlassen? **Wische über den Bildschirm**, um mit dem Tamamoji zu schimpfen.
+Was? Es will das Ei nicht verlassen? **Wische einmal quer über den Bildschirm**, um mit dem Tamamoji zu schimpfen.
 ### en
 
 ## tutorial.4
@@ -172,25 +172,25 @@ Dein Tamamoji langweilt sich. **Füttere es** mit einem Emoji. Du bekommst regel
 ### en
 
 ## tutorial.5
-> Tutorial step 5: it answers ⏲️; any key or gesture goes on.
+> Tutorial step 5: it answers ⏲️; a key goes on (gestures do nothing here).
 ### de
-Es hat geantwortet. Mit jedem Emoji lernt das Tamamoji dazu. Wenn du es regelmäßig fütterst, wächst es und wandelt sich. Gib ihm **noch eins**!
+Mit jedem Emoji lernt das Tamamoji dazu. Wenn du es regelmäßig fütterst, wächst es und wandelt sich. Gib ihm **noch eins**!
 ### en
 
 ## tutorial.6
 > Tutorial step 6: all three gestures.
 ### de
-Auch Lob, Schelte oder einfaches Zuhören helfen, das Tamamoji zu erziehen. **Versuch es**!
+Auch Lob, Schelte oder einfaches Zuhören helfen, das Tamamoji zu erziehen. Das Tamamoji prägt sich die Abfolge von Emojis ein. **Versuch es**!
 ### en
 
 ## tutorial.7
 > Tutorial step 7: it sleeps; tap it to wake it.
 ### de
-Es ist eingeschlafen. Bis es von selbst aufwacht, kann es eine Stunde dauern. **Tipp es an**, um es vorher zu wecken.
+Dein Tamamoji ist eingeschlafen. Bis es von selbst aufwacht, kann das eine Stunde dauern. **Tipp es an**, um es vorher zu wecken.
 ### en
 
 ## tutorial.8
-> Tutorial step 8: it hatches.
+> Tutorial step 8: it hatches by itself 5 seconds after this text appears (no input).
 ### de
 Nanu? Es schlüpft!
 ### en
