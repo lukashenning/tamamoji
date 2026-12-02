@@ -344,6 +344,46 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: background-color 2.5s ease-in-out, transform 0.15s;
 }
 .phone.night .logo-mark { background-color: #e7ebdf; }
+
+/* ── loading screen (D124): the night sky over the game, the logo smaller in its middle (placed by the
+   script in index.html), a spinner and "Loading..." below it. When the art has loaded, the sky fades
+   away (showing the day, or the same night sky if it sleeps) and the logo glides up to its place. ── */
+.logo { position: relative; z-index: 8; transition: transform 1.4s cubic-bezier(0.45, 0, 0.25, 1); }
+.phone.loading .logo { transform: translateY(var(--logo-shift, 0px)) scale(var(--logo-scale, 0.6)); }
+.phone.loading .logo-mark { background-color: #e7ebdf; }
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: linear-gradient(180deg, #161d3a 0%, #222c55 55%, #34407a 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease-in-out;
+}
+.phone.loading .loading { opacity: 1; pointer-events: auto; }
+.loading-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + var(--logo-h, 50px) / 2 + 26px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #c9cde0;
+  font: 14px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.04em;
+}
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(231, 235, 223, 0.22);
+  border-top-color: #e7ebdf;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+html.game-only.loading, html.game-only.loading body { background-color: #161d3a; }
 .logo:active .logo-mark { transform: scale(0.97); }
 
 .confirm {

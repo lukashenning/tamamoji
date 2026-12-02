@@ -33,7 +33,8 @@ export function buildCreature(root) {
 
   let art = null; // { frame: [w, h], parts: { eyes: { styles: [{ name, variants: { "1": "M…" } }] } } }
   let loaded = false; // nothing is shown until the art has loaded (no placeholder flash)
-  loadArt().then((a) => {
+  // resolves once the art has loaded (or failed to): the loading screen waits for it
+  const ready = loadArt().then((a) => {
     art = a;
     loaded = true;
   });
@@ -150,7 +151,7 @@ export function buildCreature(root) {
     }
   }
 
-  return { render, styleCount, animate };
+  return { render, styleCount, animate, ready };
 }
 
 async function loadArt() {

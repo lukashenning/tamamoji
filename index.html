@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#f8f8f8" id="theme-color" />
     <title>Tamamoji</title>
     <link rel="manifest" href="manifest.json" />
+    <link rel="preload" href="assets/logo.svg" as="image" />
     <link rel="stylesheet" href="src/style.css" />
   </head>
   <body>
@@ -24,6 +25,9 @@
           <div class="label" id="label"></div>
         </div>
         <div class="palette-wrap" id="palette-wrap"><div class="kb-inner"><div class="palette" id="palette"></div><div class="mic-panel" id="mic-panel" hidden></div></div></div>
+        <div class="loading" id="loading" aria-live="polite">
+          <div class="loading-status"><div class="spinner" aria-hidden="true"></div><div>Loading...</div></div>
+        </div>
         <div class="confirm" id="menu" hidden>
           <div class="confirm-card menu-card" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" id="menu-mic">Mic</button>
@@ -41,6 +45,36 @@
           </div>
         </div>
       </section>
+      <script>
+        // loading screen (D124), set up before the first paint: the night sky over the game, the logo
+        // smaller in its middle (main.js ends it once the art has loaded). The phone layout is chosen
+        // here already (main.js keeps it up to date), so nothing jumps.
+        (function () {
+          var html = document.documentElement;
+          var phone = document.querySelector('.phone');
+          var logo = document.getElementById('logo');
+          if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) html.classList.add('game-only');
+          html.classList.add('loading');
+          phone.classList.add('loading');
+          document.getElementById('theme-color').content = '#161d3a';
+          var S = 0.6; // the logo's size while loading
+          function place() {
+            if (!phone.classList.contains('loading')) return removeEventListener('resize', place);
+            logo.style.transform = 'none'; // measure it where it normally is
+            var p = phone.getBoundingClientRect();
+            var l = logo.getBoundingClientRect();
+            var m = logo.firstElementChild.getBoundingClientRect();
+            logo.style.transform = '';
+            var lc = l.top + l.height / 2;
+            var mc = m.top + m.height / 2;
+            phone.style.setProperty('--logo-shift', (p.top + p.height / 2 - lc - (mc - lc) * S).toFixed(1) + 'px');
+            phone.style.setProperty('--logo-scale', S);
+            phone.style.setProperty('--logo-h', (m.height * S).toFixed(1) + 'px');
+          }
+          place();
+          addEventListener('resize', place);
+        })();
+      </script>
       <aside class="panel" id="panel"></aside>
     </main>
     <script type="module" src="src/main.js"></script>

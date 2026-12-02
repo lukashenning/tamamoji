@@ -693,3 +693,20 @@ setInterval(tick, 100);
 setInterval(() => gameOnly() || updatePanel(s), 400);
 tick();
 updatePanel(s);
+
+// the loading screen (index.html, D124) ends once the creature's art has loaded, shown for at least a
+// moment so it doesn't just flicker: the night sky fades away (to the day, or the same night sky if it
+// sleeps), the logo glides up to its place
+const shownSince = performance.now();
+look.ready.then(() => {
+  setTimeout(() => {
+    tick(); // its look and sleep state are in place under the loading sky
+    requestAnimationFrame(() => {
+      const html = document.documentElement;
+      html.classList.remove('loading');
+      document.querySelector('.phone').classList.remove('loading');
+      document.getElementById('theme-color').content = html.classList.contains('night') ? '#161d3a' : '#f8f8f8';
+      setTimeout(() => document.getElementById('loading').remove(), 1600);
+    });
+  }, Math.max(0, 700 - (performance.now() - shownSince)));
+});

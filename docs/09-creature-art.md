@@ -166,3 +166,11 @@ crops it to the ink and writes `assets/logo.svg` (1000 units wide); the drawing 
 grey `#525152`, fading (2.5 s, with the night sky) to its very light grey `#e7ebdf` while it sleeps.
 The web font of the old type logo is no longer loaded.
 
+## Loading screen (D124)
+
+While the app loads, the game shows a night sky with the logo smaller (60%) in the middle, a small
+spinner and "Loading..." below it. The setup runs in `index.html` before the first paint (it also picks
+the phone layout already, so nothing jumps). Once the creature's art (`parts.json`) has loaded, and at
+least 0.7 s after start, the sky fades away (1.4 s) to the day, or to the same night sky if it sleeps,
+and the logo glides up to its place and normal size; its colour fades to dark grey by day.
+
