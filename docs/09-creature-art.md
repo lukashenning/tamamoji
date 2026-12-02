@@ -139,8 +139,9 @@ is position 3, so ✓ is 1121111.)
    commit the sheet, the extracted images and the built files together.
 
 Only the Python standard library and macOS's `sips` (for other image formats) are used.
-Until a part has art, the game draws simple placeholder shapes for it, so everything can be tried
-before the art exists.
+Nothing is drawn until the art has loaded; if `parts.json` can't be fetched, the game tries again
+(after 1, 2, 4, 8, 8, … s) and the loading screen stays until it has it (the old placeholder shapes
+are gone).
 
 ## Elemental signs ✓ ✗ ? (D117)
 
