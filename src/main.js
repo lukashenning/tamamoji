@@ -352,9 +352,9 @@ function animateDreams() {
     f.node.style.transform = `translateY(${(-RISE_PX * p).toFixed(1)}px) scale(${(0.7 + 1.2 * p).toFixed(3)})`;
     f.node.style.opacity = String(Math.min(1, p / 0.1) * (p > 0.7 ? (1 - p) / 0.3 : 1) * 0.75);
   }
+  requestAnimationFrame(animateDreams); // first, so a problem in one frame never stops the loop
   driftClouds(now);
-  look.animate(now, !s.mind.awake); // the parts breathe, the object floats
-  requestAnimationFrame(animateDreams);
+  if (s.mind) look.animate(now, !s.mind.awake); // the parts breathe, the object floats (once it is loaded)
 }
 requestAnimationFrame(animateDreams);
 
@@ -715,16 +715,36 @@ tick();
 updatePanel(s);
 
 // the loading screen (index.html, D124) ends once the creature's art has loaded, shown for at least a
-// moment so it doesn't just flicker: the night sky fades away (to the day, or the same night sky if it
-// sleeps), the logo glides up to its place
+// moment so it doesn't just flicker: its logo glides from the middle to the game's logo (and takes its
+// colour), while the night sky fades away (to the day, or the same night sky if it sleeps)
 look.ready.then(() => {
   setTimeout(() => {
     tick(); // its look and sleep state are in place under the loading sky
-    requestAnimationFrame(() => {
-      const html = document.documentElement;
-      html.classList.remove('loading');
-      document.querySelector('.phone').classList.remove('loading');
-      setTimeout(() => document.getElementById('loading').remove(), 1600);
-    });
+    requestAnimationFrame(endBoot);
   }, Math.max(0, 700 - performance.now())); // performance.now() counts from the page's start
 });
+
+function endBoot() {
+  const boot = document.getElementById('boot');
+  const logo = document.getElementById('boot-logo');
+  const mark = document.querySelector('.logo-mark');
+  document.documentElement.classList.remove('booting');
+  if (!logo.classList.contains('shown')) {
+    // no logo to move (it didn't load): just fade away
+    boot.classList.add('leaving');
+    return void setTimeout(() => boot.remove(), 1500);
+  }
+  const from = logo.getBoundingClientRect();
+  const to = mark.getBoundingClientRect();
+  mark.style.visibility = 'hidden'; // the moving logo stands in for it until it arrives
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  logo.style.transition = 'transform 1.4s cubic-bezier(0.45, 0, 0.25, 1), color 1.4s ease-in-out';
+  logo.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(to.width / from.width).toFixed(4)})`;
+  logo.style.color = document.querySelector('.phone').classList.contains('night') ? '#e7ebdf' : '#525152';
+  boot.classList.add('leaving');
+  setTimeout(() => {
+    mark.style.visibility = '';
+    boot.remove();
+  }, 1450);
+}

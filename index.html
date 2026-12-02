@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="booting">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,11 +7,71 @@
     <meta name="theme-color" content="#f8f8f8" id="theme-color" />
     <title>Tamamoji</title>
     <link rel="manifest" href="manifest.json" />
-    <!-- the logo (a CSS mask, fetched in CORS mode, hence crossorigin) comes first: the loading screen shows it -->
-    <link rel="preload" href="assets/logo.svg" as="image" crossorigin />
-    <link rel="stylesheet" href="src/style.css" />
+    <!-- the logo is the first thing loaded: the loading screen shows it -->
+    <link rel="preload" href="assets/logo.svg" as="fetch" crossorigin />
+    <!-- loading screen (D124): everything it needs is here, so it is on screen with the very first
+         paint; the game's own stylesheet and scripts are loaded only after the logo (script below) -->
+    <style>
+      html.booting, html.booting body { margin: 0; background: #161d3a; }
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        --w: min(56vw, 340px); /* the logo while loading: smaller than in the game */
+        font: 14px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      #boot .sky {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #161d3a 0%, #222c55 55%, #34407a 100%);
+        transition: opacity 1.4s ease-in-out;
+      }
+      #boot .boot-logo {
+        position: absolute;
+        left: calc(50% - var(--w) / 2);
+        top: calc(50% - var(--w) * 0.0988);
+        width: var(--w);
+        aspect-ratio: 1000 / 197.6;
+        color: #e7ebdf;
+        opacity: 0;
+        transform-origin: 50% 50%;
+        transition: opacity 0.35s ease-out;
+      }
+      #boot .boot-logo.shown { opacity: 1; }
+      #boot .boot-logo svg { display: block; width: 100%; height: 100%; }
+      #boot .status {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(50% + var(--w) * 0.0988 + 26px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: #c9cde0;
+        letter-spacing: 0.04em;
+        transition: opacity 0.6s ease-in-out;
+      }
+      #boot .spinner {
+        width: 22px;
+        height: 22px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 2.5px solid rgba(231, 235, 223, 0.22);
+        border-top-color: #e7ebdf;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      #boot.leaving .sky, #boot.leaving .status { opacity: 0; }
+      #boot.leaving { pointer-events: none; }
+    </style>
   </head>
   <body>
+    <div id="boot" aria-live="polite">
+      <div class="sky"></div>
+      <div class="boot-logo" id="boot-logo" aria-label="Tamamoji"></div>
+      <div class="status"><div class="spinner" aria-hidden="true"></div><div>Loading...</div></div>
+    </div>
     <main class="layout">
       <section class="phone">
         <button class="logo" id="logo" type="button" aria-label="Tamamoji: menu">
@@ -26,9 +86,6 @@
           <div class="label" id="label"></div>
         </div>
         <div class="palette-wrap" id="palette-wrap"><div class="kb-inner"><div class="palette" id="palette"></div><div class="mic-panel" id="mic-panel" hidden></div></div></div>
-        <div class="loading" id="loading" aria-live="polite">
-          <div class="loading-status"><div class="spinner" aria-hidden="true"></div><div>Loading...</div></div>
-        </div>
         <div class="confirm" id="menu" hidden>
           <div class="confirm-card menu-card" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" id="menu-mic">Mic</button>
@@ -46,37 +103,42 @@
           </div>
         </div>
       </section>
-      <script>
-        // loading screen (D124), set up before the first paint: the night sky over the game, the logo
-        // smaller in its middle (main.js ends it once the art has loaded). The phone layout is chosen
-        // here already (main.js keeps it up to date), so nothing jumps.
-        (function () {
-          var html = document.documentElement;
-          var phone = document.querySelector('.phone');
-          var logo = document.getElementById('logo');
-          if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) html.classList.add('game-only');
-          html.classList.add('loading');
-          phone.classList.add('loading');
-          var S = 0.6; // the logo's size while loading
-          function place() {
-            if (!phone.classList.contains('loading')) return removeEventListener('resize', place);
-            logo.style.transform = 'none'; // measure it where it normally is
-            var p = phone.getBoundingClientRect();
-            var l = logo.getBoundingClientRect();
-            var m = logo.firstElementChild.getBoundingClientRect();
-            logo.style.transform = '';
-            var lc = l.top + l.height / 2;
-            var mc = m.top + m.height / 2;
-            phone.style.setProperty('--logo-shift', (p.top + p.height / 2 - lc - (mc - lc) * S).toFixed(1) + 'px');
-            phone.style.setProperty('--logo-scale', S);
-            phone.style.setProperty('--logo-h', (m.height * S).toFixed(1) + 'px');
-          }
-          place();
-          addEventListener('resize', place);
-        })();
-      </script>
       <aside class="panel" id="panel"></aside>
     </main>
-    <script type="module" src="src/main.js"></script>
+    <script>
+      // loading screen (D124): first the logo (shown in the middle as soon as it is here), only then the
+      // game's stylesheet and, once that is in, the game itself. main.js ends the loading screen when the
+      // creature is ready. The phone layout is chosen here already (main.js keeps it up to date).
+      (function () {
+        var html = document.documentElement;
+        if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) html.classList.add('game-only');
+        var box = document.getElementById('boot-logo');
+        function game() {
+          var css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = 'src/style.css';
+          css.onload = css.onerror = function () {
+            var js = document.createElement('script');
+            js.type = 'module';
+            js.src = 'src/main.js';
+            document.body.appendChild(js);
+          };
+          document.head.appendChild(css);
+        }
+        fetch('assets/logo.svg')
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (svg) {
+            if (!svg) return;
+            box.innerHTML = svg;
+            var el = box.querySelector('svg');
+            el.removeAttribute('width');
+            el.removeAttribute('height');
+            el.querySelector('path').setAttribute('fill', 'currentColor');
+            box.classList.add('shown');
+          })
+          .catch(function () {})
+          .then(game);
+      })();
+    </script>
   </body>
 </html>

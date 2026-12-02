@@ -168,13 +168,16 @@ The web font of the old type logo is no longer loaded.
 
 ## Loading screen (D124)
 
-While the app loads, the game shows a night sky with the logo smaller (60%) in the middle, a small
-spinner and "Loading..." below it. The setup runs in `index.html` before the first paint (it also picks
-the phone layout already, so nothing jumps). Once the creature's art (`parts.json`) has loaded, and at
-least 0.7 s after start, the sky fades away (1.4 s) to the day, or to the same night sky if it sleeps,
-and the logo glides up to its place and normal size; its colour fades to dark grey by day.
-The game waits two frames before it replays the history (which can take a moment for a long one), so
-the loading screen is on screen first; the logo is preloaded. The browser's bar colour (theme-color)
-is not touched while loading: it only follows sleep (night blue) and waking (light), by replacing the
-tag (iPhones don't always notice a changed one).
+While the app loads it shows a night sky with the logo smaller in the middle, a small spinner and
+"Loading..." below it. Everything the loading screen needs is written into `index.html` itself, so the
+night sky, spinner and text are there with the very first paint. Then, in this order:
 
+1. the logo (`assets/logo.svg`) is loaded and appears in the middle as soon as it is there;
+2. only then the game's stylesheet, and once that is in, the game (`src/main.js`);
+3. the game lets the loading screen stay on screen while it replays the history and loads the art
+   (`parts.json`); when that is done (and at least 0.7 s after start) the loading screen's logo glides
+   from the middle to the game's logo and takes its colour, while the night sky fades away (to the
+   day, or the same night sky if it sleeps).
+
+The browser's bar colour (theme-color) is not touched while loading: it only follows sleep (night
+blue) and waking (light), by replacing the tag (iPhones don't always notice a changed one).
