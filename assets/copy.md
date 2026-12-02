@@ -7,7 +7,7 @@ language: de
 Each text has a heading `## key` (the game finds the text by it: please don't change the keys) and one
 block per language, `### de` (German) and `### en` (English). A text's lines are shown as separate lines.
 If a text has nothing in the chosen language, its other version is shown. Lines starting with `>` are
-notes for you and are not shown.
+notes for you and are not shown. Words between `**` are shown in bold, like **this**.
 
 ## loading
 > The loading screen, under the spinner.
@@ -101,51 +101,47 @@ The microphone is not allowed.
 ## tutorial.1
 > Tutorial step 1: tap the egg.
 ### de
-Da ist es, dein Tamamoji!
-Noch ist es nicht geschlüpft. Aber bald.
-Tippe es an, um ihm gut zuzureden.
+Da ist es, dein neues Tamamoji!
+Bald schlüpft es. **Tipp das Ei an**, um ihm gut zuzureden.
 ### en
 
 ## tutorial.2
 > Tutorial step 2: tap beside the egg.
 ### de
-Tamamoji sind Wesen, die aus Eiern schlüpfen und sich von Symbolen ernähren.
-Tippe neben das Ei, um auf ein Lebenszeichen zu warten.
+Tamamoji sind kleine Wesen, die sich von Emoji ernähren.
+**Tippe neben das Ei** und warte auf ein Lebenszeichen.
 ### en
 
 ## tutorial.3
 > Tutorial step 3: it says 🥚; swipe.
 ### de
-Hm? Dein Tamamoji will noch etwas im Ei bleiben?
-Wische über den Bildschirm, um es zurechtzuweisen.
+Was? Es will das Ei nicht verlassen?
+**Wische über den Bildschirm**, um mit dem Tamamoji zu schimpfen.
 ### en
 
 ## tutorial.4
 > Tutorial step 4: it says 🍳; the keyboard comes in with 16 × 🐣.
 ### de
-Es langweilt sich.
-Dir stehen jede Stunde 16 frische Emoji zur Verfügung, um es zu füttern. Versuch es!
+Dein Tamamoji langweilt sich. **Füttere es** mit einem Emoji. Du bekommst regelmäßig neue.
 ### en
 
 ## tutorial.5
 > Tutorial step 5: it answers ⏲️; any key or gesture goes on.
 ### de
-Dein Tamamoji hat geantwortet. Mit jedem Zeichen lernt es dazu. Wenn du es regelmäßig fütterst, wächst es und verändert sich.
-Mach weiter!
+Es hat geantwortet. Mit jedem Emoji lernt das Tamamoji dazu. Wenn du es regelmäßig fütterst, wächst es und wandelt sich. Gib ihm **noch eins**!
 ### en
 
 ## tutorial.6
 > Tutorial step 6: all three gestures.
 ### de
-Auch Lob (Antippen), Schelte (Wischen) oder Fragen (Danebentippen) hilft, dem Tamamoji etwas zu erklären.
-Versuch es!
+Auch Lob, Schelte oder einfaches Zuhören helfen, das Tamamoji zu erziehen. **Versuch es**!
 ### en
 
 ## tutorial.7
 > Tutorial step 7: it sleeps; tap it to wake it.
 ### de
-Wenn es müde ist, schläft das Tamamoji einfach ein. Bei großer Erschöpfung benötigt es bis zu einer Stunde Schlaf.
-Tipp es an, um es vorher aufzuwecken.
+Es ist einfach eingeschlafen. Ein Tamamoji kann bis zu 60 Minuten Schlaf brauchen, wenn es sehr müde ist.
+**Tipp es an**, um es vorher zu wecken.
 ### en
 
 ## tutorial.8

@@ -457,6 +457,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: opacity 0.35s ease, color 2.5s ease-in-out;
 }
 .tut-text.shown { opacity: 1; }
+.tut-text strong { font-weight: 700; }
 .phone.night .tut-text { color: #e7ebdf; }
 .egg {
   position: absolute;

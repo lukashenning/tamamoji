@@ -60,12 +60,13 @@ export function t(key) {
   return x[lang] || Object.values(x).find(Boolean) || '';
 }
 
-/** A text as HTML: escaped, its lines as line breaks. */
+/** A text as HTML: escaped, its lines as line breaks, **…** in bold. */
 export function tHTML(key) {
   return t(key)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br>');
 }
 

@@ -291,7 +291,7 @@ creature at once: the text goes and the creature takes the egg's place right awa
 ## Copy and sounds (D128)
 
 All texts the game shows are in `assets/copy.md`: one `## key` per text with a `### de` and a `### en`
-block (lines starting with `>` are notes); `language: de` at the top picks the language, and a text
+block (lines starting with `>` are notes; `**…**` is bold); `language: de` at the top picks the language, and a text
 missing in it falls back to its other version. The game reads it when it starts (`src/ui/copy.js`;
 `data-copy` / `data-copy-aria` in `index.html`, the tutorial's texts `tutorial.1`…`8`); the loading
 screen reads its "loading" text from it too. German is filled in everywhere (the former English UI
