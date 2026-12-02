@@ -128,3 +128,34 @@ export function exportFile(save) {
 export async function importFile(file) {
   return decode(JSON.parse(await file.text()));
 }
+
+// ── tutorial (D126): its progress, kept apart from any creature (there is none until it hatches) ──
+const TKEY = 'tamamoji.tutorial';
+
+export function loadTutorial() {
+  try {
+    const raw = localStorage.getItem(TKEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTutorial(state) {
+  try {
+    localStorage.setItem(TKEY, JSON.stringify(state));
+  } catch {}
+}
+
+export function clearTutorial() {
+  try {
+    localStorage.removeItem(TKEY);
+  } catch {}
+}
+
+/** The creature is gone (a new one comes from the tutorial). */
+export function clearCreature() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+}

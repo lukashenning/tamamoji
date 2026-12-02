@@ -100,8 +100,20 @@ def find_boxes(w, h, rows):
     failed = [s for s in shapes if s not in ok and s[2] - s[0] > 0.5 * mw and s[3] - s[1] > 40]
     # all boxes on a sheet have about the same height: take the top line that gives that height
     usual = statistics.median(b[3] - b[1][-1] for b in found)
-    pick = lambda b: (b[0], min(b[1], key=lambda t: abs(b[3] - t - usual)), b[2], b[3])
-    boxes = [pick(b) for b in found]
+
+    def pick(b):
+        """The box(es) in a found shape. Usually one: the top line that gives the usual height. Two
+        boxes one above the other whose lines touch (e.g. through a label between them) are one shape:
+        then every top and bottom line one usual height apart make a box."""
+        L, tops, Rt, B, bottoms = b
+        pairs = sorted((t, u) for t in tops for u in bottoms if u > t and abs(u - t - usual) < 0.15 * usual)
+        out = []
+        for t, u in pairs:
+            if not out or t >= out[-1][3]:
+                out.append((L, t, Rt, u))
+        return out or [(L, min(tops, key=lambda t: abs(B - t - usual)), Rt, B)]
+
+    boxes = [box for b in found for box in pick(b)]
     # reading order: rows by height, then left to right
     boxes.sort(key=lambda b: (b[1] + b[3]) / 2)
     lines, cur = [], []
@@ -132,8 +144,9 @@ def find_boxes(w, h, rows):
                 merged[i] = (min(s[0], t[0]), min(s[1], t[1]), max(s[2], t[2]), max(s[3], t[3]))
         for s in merged:
             b = inside(rows, s)
-            box = pick(b) if b else sides(rows, s, T, B)
-            if box:
+            for box in pick(b) if b else [sides(rows, s, T, B)]:
+                if not box:
+                    continue
                 line.append(box)
                 print(f'  note: row {k}: a box with a gap or a missing side was found anyway at x {box[0]}–{box[2]}'
                       + ('' if b else ' (its top and bottom taken from the other boxes in the row)'))
@@ -214,7 +227,8 @@ def inside(rows, s):
     L, Rt = vr[0][1] - R + M, vr[-1][0] + R - M
     if Rt - L < 0.4 * W:
         return None
-    return (x0 + L, [y0 + t for t in tops], x0 + Rt, y0 + B)
+    bottoms = [r[0] + R - M for r in hr[1:]]  # every line below the first can be a box's bottom
+    return (x0 + L, [y0 + t for t in tops], x0 + Rt, y0 + B, [y0 + u for u in bottoms])
 
 
 def ink_grid(rows, box):

@@ -182,3 +182,16 @@ night sky, spinner and text are there with the very first paint. Then, in this o
 
 The browser's bar colour (theme-color) is not touched while loading: it only follows sleep (night
 blue) and waking (light), by replacing the tag (iPhones don't always notice a changed one).
+
+## Tutorial eggs (D126)
+
+The tutorial (`src/ui/tutorial.js`) shows an egg instead of a creature: the user's drawings on one sheet
+(a PDF: 2 rows of eggs, 12 in all, and a row of 6 cracking eggs). `python3 scripts/extract_eggs.py
+<sheet.pdf>` renders the page (Quick Look, 2600 px, so a box is ~220 px like the part sheets), finds the
+boxes and traces the drawings on the creature's frame, like the parts; it writes `art/eggs/egg/NN.svg`,
+`art/eggs/crack/NN.svg` and `assets/eggs.json`, and keeps the sheet as `art/sheets/eggs-<n>.pdf`.
+Each tutorial gets one random gbc1 colour (darkened like the parts if too light) and a random order
+of the 12 eggs (one per step); while it hatches, it shows a random cracking egg every second.
+(Two boxes one above the other whose lines touch, e.g. through a bold number between them, are now
+split into both boxes by `find_boxes`.)
+

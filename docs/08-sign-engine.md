@@ -256,3 +256,27 @@ With rising level a few awake traits are turned up in equal steps from level 1 (
 (`levelRepeatSurprise`, `levelCross`, `levelWait`.) Dreams, and so complexity, are not affected. The
 level panel buttons apply too. The keyboard's recents half starts empty with each new hourly set.
 
+## Tutorial (D126)
+
+Whenever a new creature is made (the first time the game is opened, and after "New creature"), an
+egg teaches the game in eight steps before the creature exists (`src/ui/tutorial.js`). Nothing that
+happens in it goes into a creature's history: the creature is made only when the egg hatches. The
+step, the egg's colour and its drawings are saved (`tamamoji.tutorial`), so closing the app picks up
+at the same step. Each step accepts only its own input (tap on the egg = ✓, tap beside it = ❓, swipe
+= ✗, a key) and shows hints for it: a green tap on the egg, a blue tap beside it, a red swipe below it.
+
+1. "Da ist es, dein Tamamoji! …" — tap the egg. No keyboard.
+2. "Tamamoji sind Wesen, … Tippe neben das Ei …" — tap beside it.
+3. "Hm? Dein Tamamoji will noch etwas im Ei bleiben? …" — it says 🥚; swipe.
+4. "Es langweilt sich. …" — it says 🍳; the keyboard comes in with 16 × 🐣; tap one.
+5. "Dein Tamamoji hat geantwortet. …" — your 🐣, its ⏲️; any key or gesture goes on.
+6. "Auch Lob (Antippen), Schelte (Wischen) oder Fragen (Danebentippen) …" — no keyboard; all three
+   hints at once, each disappears when done; all three go on.
+7. "Wenn es müde ist, schläft das Tamamoji einfach ein. …" — it sleeps (night sky, a few clouds,
+   dreams of 🥚 ⏲️ 🐣 🍳 with dream sounds); tap the egg to wake it.
+8. "Nanu? Es schlüpft!" — the egg cracks (a different cracking drawing every second, wobbling); a tap
+   on or beside it hatches it: the creature is made, the hour's keyboard comes in, the game begins.
+
+Your ✓ ✗ ❓ sound as in the game, and its 🥚 🍳 ⏲️ have their melodies. Mic mode isn't available during
+the tutorial. Two corrections to the user's texts: "müde" (lower case) and "zur Verfügung".
+

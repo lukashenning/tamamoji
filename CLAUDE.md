@@ -20,7 +20,8 @@ from complexity (level 1 = eyes, hat, mouth), per-sign moves, fixed poses. Art: 
 sheets → `scripts/extract_parts.py` (traced to SVG in `art/parts/`) → `scripts/build_parts.py` →
 `assets/parts/parts.json`; 25 styles per part (D122). ✅ ❌ ❓ are shown as the user's drawings, a random one of 7 each time (D117, `scripts/extract_signs.py`). The logo is the user's drawing too (D118, `scripts/extract_logo.py`). UI: tap creature ✓,
 tap around ❓, swipe sideways ✗, sign row above its head, night sky and clouds while asleep; phones/tablets game-only,
-Escape toggles game-only on desktop (D71). **Mic mode** (D108, docs/08): heard melodies become signs, two devices talk;
+Escape toggles game-only on desktop (D71). **Tutorial** (D126, docs/08): a new creature starts as an egg that teaches the game in 8 steps
+(`src/ui/tutorial.js`, eggs from `scripts/extract_eggs.py`); the creature is made only when it hatches. **Mic mode** (D108, docs/08): heard melodies become signs, two devices talk;
 unique melodies, listener in `src/core/hearing.js`, check `jsc -m tests/hearing.js` (~100 s). Browser storage `tamamoji.creature` (`src/ui/migrate.js` copies the data saved under the old
 `tamagoji.*` names once, D115). Rule checks over simulated play: `jsc -m tests/play.js` (40 creatures ×
 1500 steps, ~7 s); proximity vs sequence learning: `jsc -m tests/proximity.js` (~10 s). `sim/` is

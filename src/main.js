@@ -13,7 +13,8 @@ import { buildCreature } from './ui/creature.js';
 import { buildMic } from './ui/mic.js';
 import { fillSign } from './ui/signs.js';
 import { playMelody, playDreamMelody, dreamSoundOn, setDreamSound, setDreaming, unlockAudio, setSound, soundOn, playingNow } from './ui/sound.js';
-import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile } from './ui/store.js';
+import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile, loadTutorial, saveTutorial, clearTutorial, clearCreature } from './ui/store.js';
+import { buildTutorial, newTutorial } from './ui/tutorial.js';
 
 // ── clock (with fast-forward for testing) ──
 class Clock {
@@ -116,7 +117,7 @@ function gestures(stage, creature) {
   };
   stage.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    if (!s.mind.awake) {
+    if (s.mind && !s.mind.awake) {
       // touching the stage while it sleeps wakes it: the dream sounds stop right at the touch
       s.waking = true;
       setDreaming(false);
@@ -134,6 +135,13 @@ function gestures(stage, creature) {
     if (e.type === 'pointercancel') return void (s.waking = false);
     const dx = e.clientX - d.x0;
     const dy = e.clientY - d.y0;
+    if (s.tut) {
+      // the tutorial (D126): tap on the egg, tap beside it, swipe
+      unlockAudio();
+      if (!d.far && performance.now() - d.t0 < 700) s.tut.input(s.tut.onEgg(d.x0, d.y0) ? 'egg' : 'beside');
+      else if (Math.abs(dx) > Math.max(40, 1.5 * Math.abs(dy))) s.tut.input('swipe');
+      return;
+    }
     if (!d.far && performance.now() - d.t0 < 700) playerSend(inside(creature.getBoundingClientRect(), d.x0, d.y0) ? YES : ASK);
     else if (Math.abs(dx) > Math.max(40, 1.5 * Math.abs(dy))) playerSend(NO); // a mostly sideways swipe
     else if (!s.mind.awake) playerSend(ASK); // asleep, any touch wakes it (as your ❓)
@@ -145,6 +153,7 @@ function gestures(stage, creature) {
 
 // ── time loop ──
 function tick() {
+  if (s.tut) return; // the tutorial runs by itself (src/ui/tutorial.js)
   s.clock.tick();
   const now = s.clock.now();
   const m = s.mind;
@@ -325,12 +334,16 @@ function showDream(m) {
   dreamSpawned = s.dreamShown;
   if (!tok) return;
   lastSpawn = t;
+  spawnDream(tok);
+}
+
+/** One dream sign rising from its head, with its melody slowed to last until the next one. */
+function spawnDream(tok) {
   const node = document.createElement('span');
   node.className = 'dream-emoji';
   fillSign(node, tok);
   el.dreams.append(node);
-  flying.push({ node, born: t });
-  // its melody, slowed to last exactly until the next dream sign appears
+  flying.push({ node, born: performance.now() });
   playDreamMelody(tok, s.params.dreamIntervalSec * 1000);
 }
 
@@ -359,6 +372,7 @@ function animateDreams() {
 requestAnimationFrame(animateDreams);
 
 function render() {
+  if (s.tut) return;
   const m = s.mind;
   const now = s.clock.now();
   el.creature.classList.toggle('asleep', !m.awake);
@@ -520,6 +534,56 @@ function driftClouds(now) {
   }
 }
 
+// ── tutorial (D126, src/ui/tutorial.js): before a creature exists ──
+const tutorialUI = {
+  phone: document.querySelector('.phone'),
+  stage: document.querySelector('.stage'),
+  wrap: document.querySelector('.creature-wrap'),
+  signs: el.signs,
+  keyboard(show) {
+    palette.setRecent([]);
+    palette.setRandom(Array(16).fill('🐣'));
+    palette.setLocked(false);
+    slideKeyboard(show);
+  },
+  night(on) {
+    sleepClouds(on ? 0.3 : 0.15, on); // a few clouds, so the egg stays in sight
+    muteBtn.hidden = !on;
+    if (!on) clearDreams();
+  },
+  dreaming: (on) => setDreaming(on),
+  dream: spawnDream,
+  dreamMs: () => s.params.dreamIntervalSec * 1000,
+  melody: playMelody,
+  hatch,
+};
+
+/** Start the tutorial (or go on with a saved one). There is no creature while it runs. */
+function startTutorial(saved) {
+  if (s.mic) setMic(false);
+  if (s.tut) s.tut.destroy();
+  if (s.save) renderSigns([]);
+  clearDreams();
+  setDreaming(false);
+  s.save = s.mind = null;
+  s.why = null;
+  s.replyAt = s.wakeAt = null;
+  const state = saved || newTutorial();
+  if (!saved) saveTutorial(state);
+  s.tut = buildTutorial(state, tutorialUI);
+}
+
+/** The egg hatches: only now is the creature made, and the game begins. */
+function hatch() {
+  s.tut.destroy();
+  s.tut = null;
+  clearTutorial();
+  load(newCreature(Date.now(), s.params));
+  el.creature.classList.add('hatched');
+  render();
+  if (!gameOnly()) updatePanel(s);
+}
+
 // ── panel handlers ──
 let replayTimer = null;
 const handlers = {
@@ -546,14 +610,23 @@ const handlers = {
   // no browser popups (confirm/alert); reset happens right away (user's choice).
   async importCreature(file) {
     try {
-      load(await importFile(file));
+      const save = await importFile(file);
+      if (s.tut) {
+        // an imported creature ends the tutorial
+        s.tut.destroy();
+        s.tut = null;
+        clearTutorial();
+      }
+      load(save);
       return 'imported';
     } catch (e) {
       return 'could not import: ' + e.message;
     }
   },
   reset() {
-    load(newCreature(Date.now(), s.params));
+    // a new creature comes from the tutorial (D126): the current one is gone right away
+    clearCreature();
+    startTutorial(null);
   },
   toggleSound() {
     unlockAudio();
@@ -615,7 +688,7 @@ function heardSign(tok) {
   else if (m.awake) s.heardLater = { tok, at: performance.now() };
 }
 async function setMic(on) {
-  if (on === !!s.mic) return;
+  if (on === !!s.mic || (on && s.tut)) return; // no mic mode in the tutorial (nothing to listen yet)
   s.mic = on;
   s.micSince = s.clock.now();
   s.callAfter = 5000 + Math.random() * 5000;
@@ -671,7 +744,7 @@ if ('serviceWorker' in navigator) {
 const look = buildCreature(el.creature);
 s.styleCount = look.styleCount;
 const palette = buildPalette(document.getElementById('palette'), {
-  onPick: playerSend,
+  onPick: (tok) => (s.tut ? s.tut.input('pick') : playerSend(tok)),
 });
 gestures(document.querySelector('.stage'), el.creature);
 const updatePanel = buildPanel(document.getElementById('panel'), handlers);
@@ -700,7 +773,7 @@ addEventListener('keydown', (e) => {
   if (touchDevice.matches) return;
   desktopGameOnly = !desktopGameOnly;
   applyLayout();
-  if (!gameOnly()) updatePanel(s);
+  if (!gameOnly() && s.mind) updatePanel(s);
 });
 applyLayout();
 
@@ -708,16 +781,21 @@ applyLayout();
 // for a moment, and it would otherwise draw nothing until then (two frames, so it is surely on screen;
 // the pause also lets Safari, which waits for the page's scripts before it draws, show it)
 await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
-load(loadCreature() || newCreature(Date.now(), s.params));
+// a creature, or the tutorial (D126): the first time, after "New creature", or to finish one that was
+// left half-way (it picks up at the same step)
+const tutorialSaved = loadTutorial();
+const creatureSaved = tutorialSaved ? null : loadCreature();
+if (creatureSaved) load(creatureSaved);
+else startTutorial(tutorialSaved);
 setInterval(tick, 100);
-setInterval(() => gameOnly() || updatePanel(s), 400);
+setInterval(() => gameOnly() || !s.mind || updatePanel(s), 400);
 tick();
-updatePanel(s);
+if (s.mind) updatePanel(s);
 
 // the loading screen (index.html, D124) ends once the creature's art has loaded, shown for at least a
 // moment so it doesn't just flicker: its logo glides from the middle to the game's logo (and takes its
 // colour), while the night sky fades away (to the day, or the same night sky if it sleeps)
-look.ready.then(() => {
+Promise.all([look.ready, s.tut?.ready]).then(() => {
   setTimeout(() => {
     tick(); // its look and sleep state are in place under the loading sky
     requestAnimationFrame(endBoot);

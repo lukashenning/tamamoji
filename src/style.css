@@ -435,3 +435,84 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .drawn-sign { display: inline-block; width: 1.7em; height: 1.7em; margin: -0.3em -0.35em; vertical-align: middle; overflow: visible; }
 .mic-heard.unclear { font: 600 20px/26px ui-sans-serif, system-ui; color: var(--dim); }
 @keyframes heard { 0% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+
+/* ── tutorial (D126, src/ui/tutorial.js): the egg, its texts and the gesture hints ── */
+.phone.tutorial .creature { visibility: hidden; --size: 220px; } /* no creature yet; the egg is a bit smaller */
+.tut-text {
+  flex: none;
+  box-sizing: border-box;
+  max-width: 340px;
+  min-height: 6em;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  transition: opacity 0.35s ease, color 2.5s ease-in-out;
+}
+.phone.night .tut-text { color: #e7ebdf; }
+.egg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 75%;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  animation: egg-breathe 3.6s ease-in-out infinite;
+}
+.egg svg { display: block; width: 100%; height: 100%; }
+.egg.asleep { animation-duration: 6.5s; }
+.egg.hatching { animation: egg-wobble 0.9s ease-in-out infinite; }
+.egg.hatched { opacity: 0; transform: scale(1.15); animation: none; }
+@keyframes egg-breathe { 0%, 100% { transform: scale(1); } 50% { transform: translateY(-1px) scale(1.018); } }
+@keyframes egg-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.creature.hatched { animation: hatch-in 0.8s ease-out; }
+@keyframes hatch-in { from { opacity: 0; transform: scale(0.9); } }
+/* hints: green = tap the egg (✓), blue = tap beside it (❓), red = swipe (✗); in the colours of the signs */
+.hints { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.hint { position: absolute; width: 0; height: 0; transition: opacity 0.4s ease; }
+.hint.gone { opacity: 0; }
+.hint-egg { --c: #5f703a; }
+.hint-beside { --c: #456889; }
+.hint-swipe { --c: #a3434b; }
+.hint .dot {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.hint-egg .dot, .hint-beside .dot { animation: hint-tap 1.7s ease-in-out infinite; }
+.hint-egg .dot::after, .hint-beside .dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  opacity: 0;
+  animation: hint-ring 1.7s ease-out infinite;
+}
+.hint-swipe .dot { animation: hint-swipe 1.9s ease-in-out infinite; }
+@keyframes hint-tap {
+  0% { opacity: 0; transform: scale(1.3); }
+  20% { opacity: 0.85; transform: scale(1); }
+  32% { transform: scale(0.72); }
+  44% { transform: scale(1); }
+  75% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes hint-ring {
+  0%, 30% { opacity: 0; transform: scale(1); }
+  34% { opacity: 0.8; }
+  75%, 100% { opacity: 0; transform: scale(2.4); }
+}
+@keyframes hint-swipe {
+  0% { opacity: 0; transform: translateX(-70px) scale(0.9); }
+  15% { opacity: 0.85; transform: translateX(-60px) scale(1); }
+  70% { opacity: 0.85; transform: translateX(60px) scale(1); }
+  85%, 100% { opacity: 0; transform: translateX(70px) scale(0.9); }
+}
+
