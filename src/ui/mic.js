@@ -150,7 +150,8 @@ export function buildMic(panel, { onSign, onExit }) {
     const x = (t) => w - ((now - t) / HISTORY_MS) * w;
     const style = getComputedStyle(canvas);
     g.strokeStyle = style.getPropertyValue('--mic-line') || '#b8b4bc';
-    g.lineWidth = 1.5;
+    g.lineWidth = 3; // a clearly visible line (D142)
+    g.lineJoin = g.lineCap = 'round';
     g.beginPath();
     trace.forEach((f, i) => {
       const y = h * 0.62 - Math.min(1, Math.sqrt(f.level) * 4) * h * 0.5;

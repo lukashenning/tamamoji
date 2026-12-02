@@ -9,6 +9,8 @@ import { fillSign } from './signs.js';
 import { tHTML } from './copy.js';
 
 /** How many dream signs the letter has at a level (1…5): 9 … 24. */
+const SKY_MS = 2500; // the night sky's fade (as in the game)
+
 export const letterLength = (level) => Math.round(9 + ((Math.min(5, Math.max(1, level)) - 1) * 15) / 4);
 
 /**
@@ -37,17 +39,18 @@ export function showLetter(phone, look, onDone) {
     signs.append(s);
   }
   el.getBoundingClientRect();
-  el.classList.add('shown'); // the background fades in
+  el.classList.add('shown'); // the night sky fades in
 
   const creature = buildCreature(box);
   creature.ready.then(() => {
     creature.render({ seats: look.seats, pose: look.pose, level: look.level, spot: look.spot });
     fitToDrawing(box, signs);
-    // the paper comes up from the lower edge to the middle; the text appears below it once it is there
-    requestAnimationFrame(() => {
+    // first the sky turns to night (as when it falls asleep), then the paper flies up from the lower
+    // edge to the middle, and once it is there the text appears below it
+    setTimeout(() => {
       paper.classList.add('in');
       paper.addEventListener('transitionend', () => text.classList.add('shown'), { once: true });
-    });
+    }, SKY_MS);
   });
 
   let done = false;

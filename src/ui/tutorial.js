@@ -109,6 +109,7 @@ export function buildTutorial(state, ui) {
   let keys = false; // the keyboard is in
   let lift = 0; // px the egg, its signs and the text are lifted so the text clears the keyboard
   let textTimer = 0;
+  let layoutTimer = 0;
   let hintTimer = 0;
   let dreamTimer = 0;
   const color = inkColor(GBC1[state.color % GBC1.length]);
@@ -214,9 +215,11 @@ export function buildTutorial(state, ui) {
     const liftWrap = Math.max(0, Math.ceil(n));
     const liftSigns = Math.min(room, Math.max(0, Math.ceil(n - (1 - s) * H)));
     lift = liftWrap;
+    const before = `${wrap.style.transform}|${signs.style.transform}|${egg.style.getPropertyValue('--egg-scale')}`;
     wrap.style.transform = liftWrap ? `translateY(${-liftWrap}px)` : '';
     signs.style.transform = liftSigns ? `translateY(${-liftSigns}px)` : '';
     egg.style.setProperty('--egg-scale', s.toFixed(3));
+    return before !== `${wrap.style.transform}|${signs.style.transform}|${egg.style.getPropertyValue('--egg-scale')}`; // does it move?
   }
 
   function setNight(on) {
@@ -224,12 +227,19 @@ export function buildTutorial(state, ui) {
     ui.night(on);
   }
 
-  /** Show the current step (fresh: it has just begun, so it plays its sign). */
+  /**
+   * Show the current step (fresh: it has just begun, so it plays its sign). In this order, so nothing
+   * jumps: the old text fades out; its sign and the new egg come right away; then the new text is put
+   * in place (still invisible) and the keyboard, the night and the egg with its signs move where they
+   * need to be, all together; the text appears once everything has settled.
+   */
   function show(fresh) {
     const step = STEPS[state.step];
+    clearTimeout(layoutTimer);
     clearTimeout(textTimer);
     clearTimeout(hintTimer);
     clearInterval(dreamTimer);
+    const hadText = text.classList.contains('shown');
     text.classList.remove('shown');
     hintLayer.replaceChildren();
     if (step.hatching) {
@@ -242,18 +252,7 @@ export function buildTutorial(state, ui) {
     } else drawEgg(art.eggs[state.order[state.step % state.order.length] % art.eggs.length]);
     egg.classList.toggle('asleep', !!step.asleep);
     egg.classList.toggle('hatching', !!step.hatching);
-    const keysCome = !!step.keys && !keys;
-    keys = !!step.keys;
-    if (keys && !state.keys) {
-      // the keyboard: a real random set of the hour, drawn now (and kept, also after a reload)
-      state.keys = hourlySet(Math.floor(Math.random() * 4294967296) >>> 0, Date.now());
-      save();
-    }
-    ui.keyboard(keys, state.keys);
-    // falling asleep: the night comes first, then the text (after the sky has turned)
-    const turnsNight = !!step.asleep && !night;
     if (step.asleep) clearRow(); // a new session after sleep, as in the game
-    setNight(!!step.asleep);
     if (fresh) {
       if (step.says) {
         addSign(step.says, false);
@@ -267,17 +266,32 @@ export function buildTutorial(state, ui) {
       ui.dreaming(true);
       dreamTimer = setInterval(() => ui.dream(DREAMS[Math.floor(Math.random() * DREAMS.length)]), ui.dreamMs());
     } else ui.dreaming(false);
-    // the text is placed now (still invisible) and everything glides to where it fits, together with
-    // the keyboard; it shows once the screen has settled: after the night has come in, or the keyboard
-    text.innerHTML = tHTML(step.text);
-    fit();
-    textTimer = setTimeout(
+
+    layoutTimer = setTimeout(
       () => {
-        text.classList.add('shown');
-        // the hints come a while after the text (5 s)
-        hintTimer = setTimeout(() => showHints(step.hints), 5000);
+        const keysMove = !!step.keys !== keys;
+        keys = !!step.keys;
+        if (keys && !state.keys) {
+          // the keyboard: a real random set of the hour, drawn now (and kept, also after a reload)
+          state.keys = hourlySet(Math.floor(Math.random() * 4294967296) >>> 0, Date.now());
+          save();
+        }
+        ui.keyboard(keys, state.keys);
+        const turnsNight = !!step.asleep !== night;
+        setNight(!!step.asleep);
+        text.innerHTML = tHTML(step.text);
+        const moved = fit();
+        // the text appears once the screen has settled: the night (2.5 s), the keyboard or the egg's glide (1.6 s)
+        textTimer = setTimeout(
+          () => {
+            text.classList.add('shown');
+            // the hints come a while after the text (5 s)
+            hintTimer = setTimeout(() => showHints(step.hints), 5000);
+          },
+          turnsNight && step.asleep ? 2600 : keysMove || moved ? 1700 : 300,
+        );
       },
-      turnsNight ? 2600 : keysCome ? 1750 : 300,
+      hadText ? 380 : 0, // the old text has faded out
     );
   }
 
@@ -362,6 +376,7 @@ export function buildTutorial(state, ui) {
 
   function destroy() {
     ended = true;
+    clearTimeout(layoutTimer);
     removeEventListener('resize', onResize);
     clearTimeout(textTimer);
     clearTimeout(hintTimer);

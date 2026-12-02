@@ -325,7 +325,8 @@ game's drawn ✗ in grey in the top right closes it (so do a tap beside it and E
 (`src/ui/letter.js`): a sheet of paper with a shadow, the creature in a random pose on top and a dream
 of it below, 9 signs at level 1 up to 24 at level 5 (`letterLength`). The paper is as tall as its
 contents (the creature's box is trimmed to what is drawn), with two emoji lines between creature and
-signs; it slides up from the lower edge to the middle, and only then does the text appear below it:
+signs. First the screen turns to a night sky (2.5 s, as when it falls asleep), then the paper floats up
+from the lower edge to the middle (2.4 s), and only then does the text appear below it (light):
 "Dein Tamamoji hat dir einen Abschiedsbrief geschrieben. Adieu!" A tap starts the tutorial for the
 next one.
 In the tutorial (no creature yet), "Ja sicher" simply starts it again.
@@ -339,4 +340,8 @@ the egg, its signs and the text glide to where the text fits in the keyboard's o
 shrink towards its bottom), computed when the step begins, so nothing jumps; the tutorial texts have no
 written line breaks. Behind the game (beside the notch, under the browser's bars) it is black; the game
 stays inside the safe area.
+
+D142: a step change in the tutorial runs in order: the old text fades out, then the new text is placed
+(invisible) and the keyboard, the night and the egg move together, then the text appears once all has
+settled (no jump before "Es hat geantwortet …"). The mic graph's line is thicker (3 px).
 
