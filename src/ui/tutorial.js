@@ -100,6 +100,7 @@ export function buildTutorial(state, ui) {
 
   let art = null; // { frame, eggs, cracks }
   let begun = false;
+  let ended = false; // destroyed: anything still pending does nothing (and saves nothing)
   let busy = false; // between a right answer and the next step
   let night = false;
   let keys = false; // the keyboard is in
@@ -110,7 +111,7 @@ export function buildTutorial(state, ui) {
   const color = inkColor(GBC1[state.color % GBC1.length]);
   const ready = loadEggs().then((a) => (art = a));
 
-  const save = () => saveTutorial(state);
+  const save = () => ended || saveTutorial(state);
 
   function drawEgg(d) {
     if (!art || !d) return;
@@ -248,9 +249,10 @@ export function buildTutorial(state, ui) {
 
   /** Start showing it (the screen has turned blank). */
   async function begin() {
-    if (begun) return;
+    if (begun || ended) return;
     begun = true;
     await ready;
+    if (ended) return;
     egg.classList.add('in');
     // the very first time it appears, the egg greets you: five notes up a major scale (no sign)
     if (!state.started) ui.notes(GREETING, DEFAULT_VOICE, CREATURE_VOLUME, 750);
@@ -262,6 +264,7 @@ export function buildTutorial(state, ui) {
   function advance() {
     busy = true;
     setTimeout(() => {
+      if (ended) return;
       busy = false;
       state.step++;
       state.done = [];
@@ -307,6 +310,7 @@ export function buildTutorial(state, ui) {
   }
 
   function destroy() {
+    ended = true;
     removeEventListener('resize', onResize);
     clearTimeout(textTimer);
     clearTimeout(hintTimer);

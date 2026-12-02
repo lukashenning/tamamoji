@@ -649,10 +649,15 @@ const handlers = {
       return 'could not import: ' + e.message;
     }
   },
+  // lab panel: a new creature right away, without the tutorial (D131)
   reset() {
-    // a new creature comes from the tutorial (D126): the current one is gone right away
-    clearCreature();
-    startTutorial(null, 0);
+    if (s.tut) {
+      s.tut.destroy();
+      s.tut = null;
+      clearTutorial();
+    }
+    load(newCreature(Date.now(), s.params));
+    render();
   },
   toggleSound() {
     unlockAudio();
@@ -736,7 +741,9 @@ document.addEventListener('visibilitychange', () => document.hidden && setMic(fa
 document.getElementById('confirm-no').addEventListener('click', () => (confirmBox.hidden = true));
 document.getElementById('confirm-yes').addEventListener('click', () => {
   confirmBox.hidden = true;
-  handlers.reset();
+  // a new creature comes from the tutorial (D126): the current one is gone right away
+  clearCreature();
+  startTutorial(null, 0);
 });
 confirmBox.addEventListener('click', (e) => e.target === confirmBox && (confirmBox.hidden = true)); // tap outside: keep it
 
