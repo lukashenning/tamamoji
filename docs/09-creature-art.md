@@ -46,6 +46,8 @@ Every emoji has one fixed **style + colour** per part, the same for every creatu
 are put in one fixed shuffled order; emoji number *i* gets style *i* mod *S* (*S* = how many styles
 that part has) and colour number ⌊*i* / *S*⌋ of the 64 **gbc1** colours. With 26 styles per part,
 26 × 64 = 1,664 combinations cover all emojis; with fewer styles, more emojis share a style.
+Now every part has **25 styles** (D122): 25 × 64 = 1,600 combinations, so each emoji has its own
+style + colour per part, except 33 that share one with another emoji.
 
 ## Variants, moves, poses
 
@@ -98,6 +100,10 @@ is position 3, so ✓ is 1121111.)
 - In the game every drawing becomes **one colour**: the sign's gbc1 colour. Colours too light for thin
   lines on the light background (30 of the 64) are drawn darker: scaled towards black until their
   contrast with the background is at least 2.5 : 1 (same hue, like the colour in shadow; cream → tan).
+- **Forgiving boxes**: a box whose outline has a gap, or that misses its top or bottom line, is still
+  found when the other boxes of its row are there (its missing edges are taken from them; the script
+  prints a note). Pen strokes only ~1 px wide are kept (outline threshold 0.15), and where the blue pen
+  runs over a red template line (purple) it still counts as drawing (D122).
 - **Detail**: the outlines are traced from the sheet, so a sharper sheet gives more exact curves (on a
   ~2000 px wide sheet a box is ~210–220 px). Sheets saved straight into the project folder (e.g.
   `art/incoming/`) at full resolution keep more detail than images pasted into the chat.

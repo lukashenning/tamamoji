@@ -41,7 +41,8 @@ def is_red(r, g, b):
 
 def ink(r, g, b):
     """How much a pixel is dark-blue drawing: 0…1 (grid lines, paper, red and grey writing → 0)."""
-    if b < r + 10 or is_red(r, g, b):
+    # blue ink, or purple where the blue pen runs over a red template line (both dark)
+    if is_red(r, g, b) or (b < r + 10 and b < g + 25):
         return 0.0
     lum = 0.299 * r + 0.587 * g + 0.114 * b
     # a soft ramp (smooth edges): full ink below 70, nothing above 160 (the grid lines are ~180)
@@ -91,10 +92,16 @@ def find_boxes(w, h, rows):
     mw = statistics.median(s[2] - s[0] for s in big)
     mh = statistics.median(s[3] - s[1] for s in big)
     big = [s for s in big if s[2] - s[0] > 0.5 * mw and s[3] - s[1] > 0.5 * mh]
-    found = [b for b in (inside(rows, s) for s in big) if b]  # handwritten labels aren't boxes
+    tried = [(s, inside(rows, s)) for s in big]
+    found = [b for _, b in tried if b]  # handwritten labels aren't boxes
+    ok = {s for s, b in tried if b}
+    # red shapes that didn't make a box: maybe pieces of a box with a gap in its outline, or a box
+    # with a missing side (used below when a row has fewer boxes than the others)
+    failed = [s for s in shapes if s not in ok and s[2] - s[0] > 0.5 * mw and s[3] - s[1] > 40]
     # all boxes on a sheet have about the same height: take the top line that gives that height
     usual = statistics.median(b[3] - b[1][-1] for b in found)
-    boxes = [(L, min(tops, key=lambda t: abs(B - t - usual)), Rt, B) for L, tops, Rt, B in found]
+    pick = lambda b: (b[0], min(b[1], key=lambda t: abs(b[3] - t - usual)), b[2], b[3])
+    boxes = [pick(b) for b in found]
     # reading order: rows by height, then left to right
     boxes.sort(key=lambda b: (b[1] + b[3]) / 2)
     lines, cur = [], []
@@ -105,7 +112,58 @@ def find_boxes(w, h, rows):
         cur.append(b)
     if cur:
         lines.append(cur)
-    return [sorted(line, key=lambda b: b[0]) for line in lines]
+    lines = [sorted(line, key=lambda b: b[0]) for line in lines]
+    # a row with fewer boxes than the others: look for its missing box among the shapes that failed
+    n = max(len(line) for line in lines)
+    for k, line in enumerate(lines, 1):
+        if len(line) >= n:
+            continue
+        T = int(statistics.median(b[1] for b in line))
+        B = int(statistics.median(b[3] for b in line))
+        free = lambda s: not any(min(s[2], b[2]) - max(s[0], b[0]) > 0.3 * (b[2] - b[0]) for b in line)
+        cands = sorted(s for s in failed if min(s[3], B) - max(s[1], T) > 0.3 * (B - T) and free(s))
+        merged = []  # pieces of one box (one above the other) are joined
+        for s in cands:
+            i = next((i for i, t in enumerate(merged) if min(s[2], t[2]) - max(s[0], t[0]) > 0.5 * min(s[2] - s[0], t[2] - t[0])), None)
+            if i is None:
+                merged.append(s)
+            else:
+                t = merged[i]
+                merged[i] = (min(s[0], t[0]), min(s[1], t[1]), max(s[2], t[2]), max(s[3], t[3]))
+        for s in merged:
+            b = inside(rows, s)
+            box = pick(b) if b else sides(rows, s, T, B)
+            if box:
+                line.append(box)
+                print(f'  note: row {k}: a box with a gap or a missing side was found anyway at x {box[0]}–{box[2]}'
+                      + ('' if b else ' (its top and bottom taken from the other boxes in the row)'))
+        line.sort(key=lambda b: b[0])
+    return lines
+
+
+def sides(rows, s, T, B):
+    """A box whose top or bottom line is missing: its left and right lines between the row's usual top
+    and bottom (T, B); the box then spans T to B. None if no two side lines are found."""
+    R, M = 5, 3
+    x0, x1 = s[0], s[2]
+    W = x1 - x0
+    count = [0] * W
+    for y in range(T, B):
+        r = rows[y]
+        red = [is_red(r[(x0 + x) * 4], r[(x0 + x) * 4 + 1], r[(x0 + x) * 4 + 2]) for x in range(W)]
+        cum = [0]
+        for v in red:
+            cum.append(cum[-1] + v)
+        for x in range(W):
+            if cum[min(W, x + R + 1)] - cum[max(0, x - R)] > 0:
+                count[x] += 1
+    vr = runs([c / max(1, B - T) for c in count], 0.6)
+    if len(vr) < 2:
+        return None
+    L, Rt = vr[0][1] - R + M, vr[-1][0] + R - M
+    if Rt - L < 0.4 * W:
+        return None
+    return (x0 + L, T, x0 + Rt, B)
 
 
 def runs(values, limit):

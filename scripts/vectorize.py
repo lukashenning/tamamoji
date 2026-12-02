@@ -7,7 +7,7 @@
 3. Smooth: the remaining points are joined by Catmull-Rom curves, written as cubic Béziers.
 The path is filled with the even-odd rule, so loops inside loops become holes (e.g. an "o")."""
 
-THRESHOLD = 0.3  # ink amount (after softening) where the outline runs
+THRESHOLD = 0.15  # ink amount (after softening) where the outline runs (0.3 lost pen lines only 1 px thin)
 SIMPLIFY = 0.45  # max deviation in source pixels when dropping points
 MIN_AREA = 1.5  # outlines smaller than this (source px²) are specks of noise
 
