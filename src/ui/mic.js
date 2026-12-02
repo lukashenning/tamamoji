@@ -16,14 +16,18 @@ const HISTORY_MS = 3000; // the picture shows the last 3 seconds
 
 export function buildMic(panel, { onSign, onExit }) {
   panel.innerHTML = `
-    <label class="mic-switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span><span class="mic-label">${t('menu.mic') || 'Mic'}</span></label>
+    <label class="mic-switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span><span class="mic-label">${t('mic.switch') || 'Mic'}</span></label>
     <canvas class="mic-view"></canvas>
     <div class="mic-note"></div>
-    <div class="mic-heard"></div>`;
+    <div class="mic-heard"></div>
+    <div class="mic-hint"></div>`;
   const toggle = panel.querySelector('input');
   const canvas = panel.querySelector('canvas');
   const note = panel.querySelector('.mic-note');
   const heardEl = panel.querySelector('.mic-heard');
+  // a hint next to the sound wave when mic mode starts; it fades away after 10 s (D140)
+  const hint = panel.querySelector('.mic-hint');
+  let hintTimer = 0;
   toggle.addEventListener('change', () => !toggle.checked && onExit());
 
   let stream = null;
@@ -51,6 +55,10 @@ export function buildMic(panel, { onSign, onExit }) {
   async function start() {
     toggle.checked = true;
     note.textContent = '';
+    hint.textContent = t('mic.hint');
+    hint.classList.add('shown');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove('shown'), 10000);
     heardEl.textContent = '';
     if (!navigator.mediaDevices?.getUserMedia) {
       note.textContent = t('mic.none');
@@ -112,6 +120,8 @@ export function buildMic(panel, { onSign, onExit }) {
   }
 
   function stop() {
+    clearTimeout(hintTimer);
+    hint.classList.remove('shown');
     cancelAnimationFrame(raf);
     proc?.disconnect();
     source?.disconnect();

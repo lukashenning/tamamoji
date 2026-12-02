@@ -15,6 +15,7 @@ import { fillSign } from './signs.js';
 import { saveTutorial } from './store.js';
 import { CREATURE_VOLUME } from './sound.js';
 import { tHTML } from './copy.js';
+import { hourlySet } from '../core/keyboard.js';
 
 const CHICK = '🐣';
 const DREAMS = ['🥚', '⏲️', CHICK, '🍳'];
@@ -232,7 +233,12 @@ export function buildTutorial(state, ui) {
     egg.classList.toggle('hatching', !!step.hatching);
     const keysCome = !!step.keys && !keys;
     keys = !!step.keys;
-    ui.keyboard(keys);
+    if (keys && !state.keys) {
+      // the keyboard: a real random set of the hour, drawn now (and kept, also after a reload)
+      state.keys = hourlySet(Math.floor(Math.random() * 4294967296) >>> 0, Date.now());
+      save();
+    }
+    ui.keyboard(keys, state.keys);
     // falling asleep: the night comes first, then the text (after the sky has turned)
     const turnsNight = !!step.asleep && !night;
     if (step.asleep) clearRow(); // a new session after sleep, as in the game
@@ -243,7 +249,7 @@ export function buildTutorial(state, ui) {
         ui.melody(step.says, DEFAULT_VOICE, CREATURE_VOLUME);
       }
     } else {
-      if (step.fed) addSign(CHICK, true);
+      if (step.fed) addSign(state.fed || CHICK, true);
       if (step.says) addSign(step.says, false);
     }
     if (step.asleep) {
@@ -305,7 +311,11 @@ export function buildTutorial(state, ui) {
     if (sign) {
       ui.melody(sign, PLAYER_VOICE, 0.8, -1);
       addSign(sign, true);
-    } else addSign(tok || CHICK, true);
+    } else {
+      addSign(tok || CHICK, true);
+      state.fed = tok; // your key, shown again before its answer if the app is reopened
+      save();
+    }
     if (step.all) {
       if (!state.done.includes(kind)) state.done.push(kind);
       save();

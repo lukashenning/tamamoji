@@ -143,3 +143,4 @@
 | D137 | 2026-12-02 | Larger text: tutorial 30 px, loading 24 px, menu and dialog 19–23 px (the egg gives way in step 5 on phones). | accepted | user |
 | D138 | 2026-12-02 | Text a bit smaller again: tutorial 28 px, loading 22 px, menu and dialog 18–21 px. | accepted | user |
 | D139 | 2026-12-02 | Tutorial text 25 px, so "Siehe da, dein neues Tamamoji!" fits one line on a 375 px screen (iPhone 13 mini); loading 20 px, menu and dialog 16–19 px. | accepted | user |
+| D140 | 2026-12-02 | Menu as a sheet from below (Mic-Mode, Freunde einladen = share dialog, Neues Tamamoji in red with egg icon; drawn ✗ closes); "Neues Tamamoji" asks in the sheet (height animates) and leaves a farewell letter (random pose + dream of 9–24 signs by level) before the tutorial; mic-mode hint fading after 10 s; tutorial keyboard a real random hourly set; step 1 starts "Siehe da, dein neues Tamamoji!"; all copy in copy.md. | accepted | user |

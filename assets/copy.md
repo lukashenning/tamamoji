@@ -31,44 +31,72 @@ Tamamoji: Menü
 Tamamoji: menu
 
 ## menu.mic
-> Menu: switch on mic mode. Also the label of the switch in mic mode.
+> Menu: switch on mic mode.
 ### de
-Mikro
+Mic-Mode
 ### en
-Mic
+Mic mode
+
+## menu.invite
+> Menu: opens the phone's share dialog with the link to the game.
+### de
+Freunde einladen
+### en
+Invite friends
 
 ## menu.new
-> Menu: start over with a new creature (asks first).
+> Menu (in red): set the creature free and start over (asks first).
 ### de
 Neues Tamamoji
 ### en
-New creature
+New Tamamoji
 
-## confirm.question
-> Asked before a new creature is made.
+## menu.close
+> The ✗ in the menu's top right corner, for screen readers.
 ### de
-Mit einem neuen Tamamoji von vorn beginnen?
+Schließen
 ### en
-Start over with a new creature?
+Close
 
-## confirm.note
-> Below the question.
+## share.title
+> The title of the shared link.
 ### de
-Das jetzige ist dann weg.
+Tamamoji
 ### en
-The current one will be gone.
+Tamamoji
 
-## confirm.keep
+## share.copied
+> Shown in place of "Freunde einladen" for a moment when the device has no share dialog (the link was copied instead).
 ### de
-Behalten
+Link kopiert
 ### en
-Keep it
+Link copied
 
-## confirm.new
+## release.question
+> Asked in the menu after "Neues Tamamoji".
 ### de
-Neues Tamamoji
+Möchtest du dein Tamamoji freilassen und ein neues besorgen?
 ### en
-New creature
+Do you want to set your Tamamoji free and get a new one?
+
+## release.yes
+### de
+Ja sicher
+### en
+Sure
+
+## release.no
+### de
+Nein, doch nicht
+### en
+No, not after all
+
+## letter.text
+> Below the farewell letter (a random pose of the creature and a dream of it); a tap starts the tutorial.
+### de
+Dein Tamamoji hat dir einen Abschiedsbrief geschrieben. Adieu!
+### en
+Your Tamamoji has written you a farewell letter. Adieu!
 
 ## dreams.mute
 > The speaker button while it sleeps, for screen readers (sound is on).
@@ -83,6 +111,20 @@ Mute dream sounds
 Traumklänge an
 ### en
 Unmute dream sounds
+
+## mic.switch
+> The switch's label in mic mode (top left of the keyboard area).
+### de
+Mic
+### en
+Mic
+
+## mic.hint
+> Shown in mic mode next to the sound wave, fading away after 10 seconds.
+### de
+Nähere dich einem anderen Tamamoji im Mic-Mode und mach den Ton laut.
+### en
+Come close to another Tamamoji in mic mode and turn the sound up.
 
 ## mic.none
 > Mic mode on a device or page without a microphone.
@@ -101,7 +143,7 @@ The microphone is not allowed.
 ## tutorial.1
 > Tutorial step 1: tap the egg.
 ### de
-Da ist es, dein neues Tamamoji!
+Siehe da, dein neues Tamamoji!
 Bald schlüpft es. **Tipp das Ei an**, um ihm gut zuzureden.
 ### en
 

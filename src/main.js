@@ -16,6 +16,9 @@ import { playMelody, playNotes, playDreamMelody, dreamSoundOn, setDreamSound, se
 import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile, loadTutorial, saveTutorial, clearTutorial, clearCreature } from './ui/store.js';
 import { buildTutorial, newTutorial } from './ui/tutorial.js';
 import { loadCopy, applyCopy, t } from './ui/copy.js';
+import { buildMenu } from './ui/menu.js';
+import { showLetter, letterLength } from './ui/letter.js';
+import { randomMove } from './core/look.js';
 
 // the game's texts first (assets/copy.md, D128): the page's and the tutorial's
 await loadCopy();
@@ -159,7 +162,7 @@ function gestures(stage, creature) {
 
 // ── time loop ──
 function tick() {
-  if (s.tut) return; // the tutorial runs by itself (src/ui/tutorial.js)
+  if (s.tut || s.letter) return; // the tutorial runs by itself (src/ui/tutorial.js); the letter: it is gone
   s.clock.tick();
   const now = s.clock.now();
   const m = s.mind;
@@ -378,7 +381,7 @@ function animateDreams() {
 requestAnimationFrame(animateDreams);
 
 function render() {
-  if (s.tut) return;
+  if (s.tut || s.letter) return;
   const m = s.mind;
   const now = s.clock.now();
   el.creature.classList.toggle('asleep', !m.awake);
@@ -548,9 +551,9 @@ const tutorialUI = {
   wrap: document.querySelector('.creature-wrap'),
   creature: el.creature,
   signs: el.signs,
-  keyboard(show) {
+  keyboard(show, keys) {
     palette.setRecent([]);
-    palette.setRandom(Array(16).fill('🐣'));
+    if (keys) palette.setRandom(keys);
     palette.setLocked(false);
     slideKeyboard(show);
   },
@@ -695,19 +698,39 @@ const handlers = {
   },
 };
 
-// ── logo: the menu (Mic · New creature) ──
-const menu = document.getElementById('menu');
-const confirmBox = document.getElementById('confirm');
-document.getElementById('logo').addEventListener('click', () => (menu.hidden = false));
-menu.addEventListener('click', (e) => e.target === menu && (menu.hidden = true)); // tap outside: close
-document.getElementById('menu-new').addEventListener('click', () => {
-  menu.hidden = true;
-  confirmBox.hidden = false; // asks first
+// ── logo: the menu (D140, src/ui/menu.js): Mic-Mode · Freunde einladen · Neues Tamamoji ──
+const menu = buildMenu(document.getElementById('sheet'), {
+  onMic: () => setMic(true),
+  onRelease: release,
+  inTutorial: () => !!s.tut,
 });
-document.getElementById('menu-mic').addEventListener('click', () => {
-  menu.hidden = true;
-  setMic(true);
-});
+document.getElementById('logo').addEventListener('click', () => menu.show());
+
+/**
+ * "Neues Tamamoji" → "Ja sicher": the creature is set free. It leaves a farewell letter (a random pose
+ * of it and a dream, 9…24 signs by level); a tap on it starts the tutorial for the next one. In the
+ * tutorial there is no creature yet: it simply starts again.
+ */
+function release() {
+  if (s.tut || !s.mind) return void startTutorial(null, 0);
+  const m = s.mind;
+  const level = m.shownLevel();
+  const look = {
+    seats: m.seats.slice(),
+    level,
+    pose: randomMove(Math.random),
+    spot: m.objectSpot,
+    dream: m.dream(letterLength(level), s.clock.now(), s.params.dreamIntervalSec * 1000),
+  };
+  if (s.mic) setMic(false);
+  clearCreature(); // it's gone now (closing the app here starts the next one's tutorial)
+  s.letter = true; // the game stands still under the letter
+  setDreaming(false);
+  showLetter(document.querySelector('.phone'), look, () => {
+    s.letter = false;
+    startTutorial(null, 0);
+  });
+}
 
 // ── mic mode: the keyboard area listens instead (src/ui/mic.js) ──
 const micPanel = document.getElementById('mic-panel');
@@ -741,14 +764,6 @@ async function setMic(on) {
 }
 // leaving the app ends mic mode (the phone stops the microphone in the background anyway)
 document.addEventListener('visibilitychange', () => document.hidden && setMic(false));
-document.getElementById('confirm-no').addEventListener('click', () => (confirmBox.hidden = true));
-document.getElementById('confirm-yes').addEventListener('click', () => {
-  confirmBox.hidden = true;
-  // a new creature comes from the tutorial (D126): the current one is gone right away
-  clearCreature();
-  startTutorial(null, 0);
-});
-confirmBox.addEventListener('click', (e) => e.target === confirmBox && (confirmBox.hidden = true)); // tap outside: keep it
 
 // ── dream sounds: mute / unmute (shown while it sleeps; remembered on this device) ──
 const muteBtn = document.getElementById('dream-mute');
@@ -804,8 +819,7 @@ document.addEventListener('touchend', (e) => {
 document.addEventListener('touchmove', (e) => gameOnly() && e.cancelable && e.preventDefault(), { passive: false });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!confirmBox.hidden) return void (confirmBox.hidden = true); // Escape closes the question first
-  if (!menu.hidden) return void (menu.hidden = true); // … and the menu
+  if (menu.isOpen()) return void menu.hide(); // Escape closes the menu first
   if (touchDevice.matches) return;
   desktopGameOnly = !desktopGameOnly;
   applyLayout();
