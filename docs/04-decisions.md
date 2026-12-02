@@ -137,3 +137,4 @@
 | D131 | 2026-12-02 | The lab panel's "reset" makes a new creature right away (no tutorial; a running tutorial is ended); the menu's "New creature" still goes through the tutorial. An ended tutorial does nothing more (no late save). | accepted | user |
 | D132 | 2026-12-02 | Tutorial step 6: the egg answers each gesture with one of 🥚 ⏲️ 🐣 🍳. Falling asleep ends mic mode. Tutorial text across the screen's width (22 px margins), a little lower. The game's text in the font Combo (Google Fonts). | accepted | user |
 | D133 | 2026-12-02 | Combo text larger (tutorial 24 px); bold via a thin outline; tutorial fit: lift (not past the logo), then a smaller egg (≥ 170 px), then smaller text (≥ 16 px), measured from the layout. | accepted | user |
+| D134 | 2026-12-02 | Tutorial text 28 px with automatic hyphenation (CSS hyphens: auto, German). | accepted | user |

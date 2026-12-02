@@ -451,7 +451,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: calc(100vw - 44px); /* tutorial.js sets the stage's width less the margin */
   transform: translateX(-50%);
   text-align: left;
-  font: 24px/1.3 var(--font); /* Combo looks small: a larger size */
+  font: 28px/1.25 var(--font); /* Combo looks small: a larger size */
+  -webkit-hyphens: auto; /* long words are split at the end of a line (German: html lang="de") */
+  hyphens: auto;
   color: var(--ink);
   opacity: 0;
   pointer-events: none;
