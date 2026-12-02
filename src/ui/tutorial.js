@@ -292,7 +292,7 @@ export function buildTutorial(state, ui) {
         textTimer = setTimeout(
           () => {
             text.classList.add('shown');
-            soundNote.classList.toggle('shown', state.step === 0);
+            soundNote.classList.toggle('shown', state.step === 0 && soundNote.style.display !== 'none');
             // the hints come a while after the text (5 s)
             hintTimer = setTimeout(() => showHints(step.hints), 5000);
           },
@@ -338,6 +338,7 @@ export function buildTutorial(state, ui) {
       busy = true;
       return void ui.hatch();
     }
+    soundNote.style.display = 'none'; // gone at once (it would overlap your ✓)
     // your sign, shown and played as in the game (waking it counts as your ❓, as in the game)
     const sign = step.asleep ? ASK : SOUND[kind];
     if (step.asleep) ui.dreaming(false); // the dream sounds stop the moment you wake it

@@ -353,3 +353,7 @@ bar setting (`apple-mobile-web-app-status-bar-style`, takes effect when it is ad
 keyboard panel reaches the bottom edge (keys clear of the home indicator); in Safari the strip under
 its toolbar stays black.
 
+D144: the edge strips were not enough while taps passed through them: Safari colours its bars after the
+element it finds at the screen's edge by hit-testing, so the strips now catch taps and are 4 px tall
+(only covering spare margin). The "Schalte den Ton ein!" note vanishes at once with the first tap.
+
