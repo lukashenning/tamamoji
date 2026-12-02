@@ -305,7 +305,7 @@ new tutorial also turns the dream sounds on.
 
 Falling asleep ends mic mode (D132). The game's text uses the font Unkempt (Google Fonts, regular and bold; D136;
 before: Combo, then Cherry Cream Soda), loaded without holding up the first paint (the system font until
-it is there); the lab panel keeps the system font. Sizes: tutorial 26 px (line height 1.15) with automatic
-hyphenation, loading 21 px, menu and dialog 17–20 px; bold words use Unkempt's bold.
+it is there); the lab panel keeps the system font. Sizes: tutorial 30 px (line height 1.15) with automatic
+hyphenation, loading 24 px, menu and dialog 19–23 px; bold words use Unkempt's bold.
 If a tutorial text doesn't fit above the keyboard, the egg is lifted (never past the logo), then on
 small screens made smaller (down to 170 px), then the text (down to 16 px) — D133.

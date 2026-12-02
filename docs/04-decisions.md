@@ -140,3 +140,4 @@
 | D134 | 2026-12-02 | Tutorial text 28 px with automatic hyphenation (CSS hyphens: auto, German). | accepted | user |
 | D135 | 2026-12-02 | The game's font is Cherry Cream Soda (Google Fonts) instead of Combo; sizes scaled to look the same (tutorial 23 px, others ×0.82). | accepted | user |
 | D136 | 2026-12-02 | The game's font is Unkempt (Google Fonts, regular + bold) instead of Cherry Cream Soda; tutorial 26 px / 1.15, other sizes scaled to look the same; real bold. | accepted | user |
+| D137 | 2026-12-02 | Larger text: tutorial 30 px, loading 24 px, menu and dialog 19–23 px (the egg gives way in step 5 on phones). | accepted | user |
