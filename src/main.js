@@ -857,20 +857,7 @@ Promise.all([look.ready, s.tut?.ready]).then(() => {
   }, Math.max(0, 700 - performance.now())); // performance.now() counts from the page's start
 });
 
-/**
- * Make Safari read its bar colours again (D145): it only re-reads them on scrolling, but a change of the
- * theme-color tag makes it look again (its value itself is ignored by iOS 26 Safari). Set a slightly
- * different value, then the real one a frame later.
- */
-function resampleBars() {
-  const meta = document.getElementById('theme-color');
-  meta.content = '#000001';
-  requestAnimationFrame(() => requestAnimationFrame(() => (meta.content = '#000000')));
-}
-
 function endBoot() {
-  setTimeout(resampleBars, 1600); // once the loading screen has gone (and again shortly after)
-  setTimeout(resampleBars, 3200);
   const boot = document.getElementById('boot');
   const logo = document.getElementById('boot-logo');
   const mark = document.querySelector('.logo-mark');

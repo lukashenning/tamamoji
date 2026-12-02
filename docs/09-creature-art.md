@@ -179,18 +179,20 @@ crops it to the ink and writes `assets/logo.svg` (1000 units wide); the drawing 
 grey `#525152`, fading (2.5 s, with the night sky) to its very light grey `#e7ebdf` while it sleeps.
 The web font of the old type logo is no longer loaded.
 
-## Loading screen (D124)
+## Loading screen (D124, black since D146)
 
-While the app loads it shows a night sky with the logo smaller in the middle, a small spinner and
-"Loading..." below it. Everything the loading screen needs is written into `index.html` itself, so the
-night sky, spinner and text are there with the very first paint. Then, in this order:
+While the app loads it shows a pure black screen with the logo smaller in the middle (light), a small
+spinner and "Loading..." below it. It is black because iOS 26 Safari takes its bars' colour from what it
+sees early on, and keeps it (the game never scrolls): so its bars stay black. Everything the loading
+screen needs is written into `index.html` itself, so the black screen, spinner and text are there with
+the very first paint. Then, in this order:
 
 1. the logo (`assets/logo.svg`) is loaded and appears in the middle as soon as it is there;
 2. only then the game's stylesheet, and once that is in, the game (`src/main.js`);
 3. the game lets the loading screen stay on screen while it replays the history and loads the art
    (`parts.json`); when that is done (and at least 0.7 s after start) the loading screen's logo glides
-   from the middle to the game's logo and takes its colour, while the night sky fades away (to the
-   day, or the same night sky if it sleeps).
+   from the middle to the game's logo and takes its colour, while the black screen fades away (to
+   the day, or the night sky if it sleeps).
 
 The browser's bar colour (theme-color) is not touched while loading: it only follows sleep (night
 blue) and waking (light), by replacing the tag (iPhones don't always notice a changed one).

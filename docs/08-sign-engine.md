@@ -365,3 +365,7 @@ only on scrolling or when the theme-color tag changes. So: the black edge strips
 mostly off the screen (about 6 px show), the phone layout (which shows them) is set in <head> before the
 first paint, and after loading the theme-color tag is changed briefly so Safari reads the colour again.
 
+D146: the edge strips and the theme-color re-read are gone again. Instead the loading screen is pure
+black (was a night sky): Safari samples its bar colour while the loading screen is up and keeps it, as
+the game never scrolls, so the bars stay black without anything at the edges.
+

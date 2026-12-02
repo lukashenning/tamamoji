@@ -17,21 +17,10 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unkempt:wght@400;700&display=swap" media="print" onload="this.media='all'" />
     <!-- the logo is the first thing loaded: the loading screen shows it -->
     <link rel="preload" href="assets/logo.svg" as="fetch" crossorigin />
-    <!-- loading screen (D124): everything it needs is here, so it is on screen with the very first
+    <!-- loading screen (D124; black since D146): everything it needs is here, so it is on screen with the very first
          paint; the game's own stylesheet and scripts are loaded only after the logo (script below) -->
     <style>
       html.booting, html.booting body { margin: 0; background: #000; }
-      /* black strips at the screen's very top and bottom edge, above everything (D145). iOS 26 Safari
-         colours its bars from the first fixed, full-width element it finds ~4 px from the top (and ~3 px
-         from the bottom) edge, which must be taller than ~10 px; it reads that early and again only on
-         scrolling (so the loading screen's night sky stuck). These strips are 12 px tall but hang mostly
-         off the screen, so only a thin black line shows. The home-screen app's keyboard panel reaches
-         the bottom edge instead of the bottom strip. */
-      .edge { position: fixed; left: 0; right: 0; z-index: 2000; height: 12px; background-color: #000; }
-      .edge-top { top: -6px; }
-      .edge-bottom { bottom: -6px; }
-      html:not(.game-only) .edge { display: none; }
-      @media (display-mode: standalone) { .edge-bottom { display: none; } }
       #boot {
         position: fixed;
         inset: 0;
@@ -42,7 +31,7 @@
       #boot .sky {
         position: absolute;
         inset: 0;
-        background: linear-gradient(180deg, #161d3a 0%, #222c55 55%, #34407a 100%);
+        background: #000; /* pure black: iOS 26 Safari takes its bars' colour from it (D146) */
         transition: opacity 1.4s ease-in-out;
       }
       #boot .boot-logo {
@@ -85,13 +74,11 @@
       #boot.leaving { pointer-events: none; }
     </style>
     <script>
-      // the phone layout before anything is drawn (the black edge strips need it from the first paint)
+      // the phone layout before anything is drawn (nothing jumps at the first paint)
       if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) document.documentElement.classList.add('game-only');
     </script>
   </head>
   <body>
-    <div class="edge edge-top"></div>
-    <div class="edge edge-bottom"></div>
     <div id="boot" aria-live="polite">
       <div class="sky"></div>
       <div class="boot-logo" id="boot-logo" aria-label="Tamamoji"></div>
