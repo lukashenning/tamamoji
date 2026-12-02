@@ -93,6 +93,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   aspect-ratio: 1; /* set to the art's frame shape by creature.js */
 }
 .parts { position: absolute; inset: 0; }
+/* the object's fill is cut out of the body parts (src/ui/creature.js cutOut, D123): the first mask
+   layer is the fill (half size, where the object is), the second everything; "exclude" leaves all but
+   the fill. It glides with the object. */
+.parts.cut {
+  -webkit-mask-size: 50% 50%, 100% 100%;
+  mask-size: 50% 50%, 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.parts { transition: -webkit-mask-position 0.8s cubic-bezier(0.4, 0, 0.2, 1), mask-position 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
 .part {
   position: absolute;
   inset: 0;

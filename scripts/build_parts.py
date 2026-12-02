@@ -10,6 +10,7 @@ Source (made by scripts/extract_parts.py from the drawing sheets, kept in the re
 
 Output (what the game loads): assets/parts/parts.json
     { version, frame: [w, h], parts: { eyes: { styles: [ { name, variants: { "1": "<path data>", … } } ] } } }
+    objects also have  fills: { "1": "<path data>", … }  (<variant>-fill.svg, scripts/object_fills.py)
 The game fills each path (even-odd) in the sign's colour, sharp at any size.
 
 Run:  python3 scripts/build_parts.py
@@ -47,7 +48,16 @@ def main():
             if '1' not in variants:
                 print(f'skipped {part}/{style}: no 1.svg (the default)')
                 continue
-            info.append({'name': style, 'variants': variants})
+            entry = {'name': style, 'variants': variants}
+            # objects: the area each drawing encloses (scripts/object_fills.py, D123)
+            fills = {}
+            for v in variants:
+                f = os.path.join(folder, style, f'{v}-fill.svg')
+                if os.path.exists(f):
+                    fills[v] = ' '.join(re.findall(r'\sd="([^"]*)"', open(f).read()))
+            if fills:
+                entry['fills'] = fills
+            info.append(entry)
         out['parts'][part] = {'styles': info}
         if info:
             print(f'{part}: {len(info)} styles')

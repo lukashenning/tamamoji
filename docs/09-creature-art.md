@@ -36,6 +36,11 @@ part is shown yet or not.
   left of it, right or left of its feet, right or left of its hat, or on its feet
   (`OBJECT_SPOTS` in `src/core/look.js`). The spot is picked with the creature's seed, so it is
   rebuilt from the history like everything else.
+- The object **hides what is behind it** (D123): the area its lines enclose (its fill) is cut out of the
+  body parts, so the background (day, night sky, clouds) shows there, like a sticker. The fills are
+  computed from the sheets by `python3 scripts/object_fills.py` (small gaps in the pen line are
+  closed; drawings whose lines enclose nothing, like a star or a sketchy dog, have no fill) and saved
+  as `art/parts/object/<NN>/<variant>-fill.svg`; `build_parts.py` adds them to `parts.json`.
 - Asleep, all motion runs at a bit over half speed. Movements are given for a 252 px wide creature and
   scale with it. With the system setting "reduce motion", nothing moves.
 - Code: `animate()` in `src/ui/creature.js`, called every frame.

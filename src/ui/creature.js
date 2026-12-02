@@ -68,6 +68,7 @@ export function buildCreature(root) {
     const [fw, fh] = art?.frame || [PLACEHOLDER_FRAME, PLACEHOLDER_FRAME];
     root.style.aspectRatio = `${fw} / ${fh}`; // the creature's box has the frame's shape
     const dpr = window.devicePixelRatio || 1;
+    let cut = null; // the object's fill, if it is shown
     PARTS.forEach((part, i) => {
       const l = layers[part];
       const seat = seats[i];
@@ -78,6 +79,7 @@ export function buildCreature(root) {
       const color = inkColor(gbc); // too light colours are darkened for the thin lines
       const variant = hasVariant(part, style, pose[i]) ? pose[i] : 1;
       const drawn = !!art?.parts[part]?.styles.length;
+      if (part === 'object' && drawn) cut = art.parts.object.styles[style].fills?.[variant] || null;
       // the canvas has as many pixels as the screen shows there (sharp on any display)
       const pw = Math.max(1, Math.round(l.wrap.clientWidth * dpr));
       const ph = Math.max(1, Math.round(l.wrap.clientHeight * dpr));
@@ -96,6 +98,27 @@ export function buildCreature(root) {
         g.setTransform(1, 0, 0, 1, 0, 0);
       } else drawPlaceholder(g, part, variant, color);
     });
+    cutOut(cut, sx, sy, fw, fh);
+  }
+
+  // The object hides what is behind it (D123): its fill (the area its lines enclose) is cut out of the
+  // body parts as a mask, so the background shows there. The mask has the object's size (half the
+  // frame) and glides along with it (CSS: .parts.cut).
+  let cutShape = null;
+  function cutOut(d, sx, sy, fw, fh) {
+    body.classList.toggle('cut', !!d);
+    if (!d) return void (cutShape = null);
+    if (d !== cutShape) {
+      cutShape = d;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fw} ${fh}" preserveAspectRatio="none"><path d="${d}"/></svg>`;
+      const layers = `url("data:image/svg+xml,${encodeURIComponent(svg)}"), linear-gradient(#000, #000)`;
+      body.style.setProperty('-webkit-mask-image', layers);
+      body.style.setProperty('mask-image', layers);
+    }
+    // a half-size image is placed by percentages of the space left over: offset o needs 2·o
+    const at = `${(200 * (sx - 0.25)).toFixed(1)}% ${(200 * (sy - 0.25)).toFixed(1)}%, 0 0`;
+    body.style.setProperty('-webkit-mask-position', at);
+    body.style.setProperty('mask-position', at);
   }
 
   // ── motion ──
