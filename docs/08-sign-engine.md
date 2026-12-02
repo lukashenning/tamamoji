@@ -345,3 +345,11 @@ D142: a step change in the tutorial runs in order: the old text fades out, then 
 (invisible) and the keyboard, the night and the egg move together, then the text appears once all has
 settled (no jump before "Es hat geantwortet …"). The mic graph's line is thicker (3 px).
 
+D143: in tutorial step 1 a note above the egg, centred, with a speaker icon and a step smaller than the
+text: "Schalte den Ton ein!" (copy `tutorial.sound`). Black edges on iPhones: current iOS colours its
+bars by sampling what is at the screen's edges (it kept the loading screen's night sky), so thin black
+strips sit at the very top and bottom edge above everything; the home-screen app gets the black status
+bar setting (`apple-mobile-web-app-status-bar-style`, takes effect when it is added anew) and its
+keyboard panel reaches the bottom edge (keys clear of the home indicator); in Safari the strip under
+its toolbar stays black.
+

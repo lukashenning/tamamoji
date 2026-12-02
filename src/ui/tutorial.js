@@ -21,6 +21,7 @@ const CHICK = '🐣';
 const DREAMS = ['🥚', '⏲️', CHICK, '🍳'];
 const SOUND = { egg: YES, beside: ASK, swipe: NO };
 const GREETING = [72, 74, 76, 77, 79]; // C D E F G (MIDI)
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/></svg>';
 const TEXT_MARGIN = 22; // px left and right of the step's text
 const MIN_EGG = 0.68; // the egg shrinks at most to this (170 of 252 px) to make room for the text
 
@@ -93,6 +94,11 @@ export function buildTutorial(state, ui) {
   const egg = document.createElement('div');
   egg.className = 'egg';
   wrap.append(egg);
+  // step 1 only: a note above the egg to switch the sound on (D143)
+  const soundNote = document.createElement('div');
+  soundNote.className = 'tut-sound';
+  soundNote.innerHTML = `${SPEAKER}<span>${tHTML('tutorial.sound')}</span>`;
+  wrap.append(soundNote);
   const hintLayer = document.createElement('div');
   hintLayer.className = 'hints';
   wrap.append(hintLayer);
@@ -241,6 +247,7 @@ export function buildTutorial(state, ui) {
     clearInterval(dreamTimer);
     const hadText = text.classList.contains('shown');
     text.classList.remove('shown');
+    soundNote.classList.remove('shown');
     hintLayer.replaceChildren();
     if (step.hatching) {
       // one cracking egg, picked at random (and kept)
@@ -285,6 +292,7 @@ export function buildTutorial(state, ui) {
         textTimer = setTimeout(
           () => {
             text.classList.add('shown');
+            soundNote.classList.toggle('shown', state.step === 0);
             // the hints come a while after the text (5 s)
             hintTimer = setTimeout(() => showHints(step.hints), 5000);
           },
@@ -384,6 +392,7 @@ export function buildTutorial(state, ui) {
     phone.classList.remove('tutorial');
     wrap.style.transform = signs.style.transform = '';
     text.remove();
+    soundNote.remove();
     hintLayer.remove();
     egg.remove();
     for (const r of row) r.node.remove();

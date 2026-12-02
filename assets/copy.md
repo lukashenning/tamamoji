@@ -140,6 +140,13 @@ Das Mikrofon ist nicht erlaubt.
 ### en
 The microphone is not allowed.
 
+## tutorial.sound
+> Tutorial step 1: a note above the egg (with a speaker icon), a little smaller than the step's text.
+### de
+Schalte den Ton ein!
+### en
+Turn the sound on!
+
 ## tutorial.1
 > Tutorial step 1: tap the egg.
 ### de

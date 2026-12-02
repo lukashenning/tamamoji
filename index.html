@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- the browser's own bars and the page behind the game: black (D141) -->
     <meta name="theme-color" content="#000000" id="theme-color" />
+    <!-- the home-screen app's status bar: black (D143; takes effect when the app is added anew) -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>Tamamoji</title>
     <link rel="manifest" href="manifest.json" />
     <!-- the game's font, Unkempt (D136): loaded without holding up the first paint (the system font shows
@@ -18,6 +21,14 @@
          paint; the game's own stylesheet and scripts are loaded only after the logo (script below) -->
     <style>
       html.booting, html.booting body { margin: 0; background: #000; }
+      /* black strips at the screen's very top and bottom edge, above everything (D143): iPhones colour
+         their bars by sampling what is at the edges (e.g. the loading screen's night sky), so only black
+         is ever there. The home-screen app's keyboard panel reaches the bottom edge instead. */
+      .edge { position: fixed; left: 0; right: 0; z-index: 2000; background: #000; pointer-events: none; }
+      .edge-top { top: 0; height: max(1px, env(safe-area-inset-top)); }
+      .edge-bottom { bottom: 0; height: max(1px, env(safe-area-inset-bottom)); }
+      html:not(.game-only) .edge { display: none; }
+      @media (display-mode: standalone) { .edge-bottom { display: none; } }
       #boot {
         position: fixed;
         inset: 0;
@@ -72,6 +83,8 @@
     </style>
   </head>
   <body>
+    <div class="edge edge-top"></div>
+    <div class="edge edge-bottom"></div>
     <div id="boot" aria-live="polite">
       <div class="sky"></div>
       <div class="boot-logo" id="boot-logo" aria-label="Tamamoji"></div>

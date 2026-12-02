@@ -420,6 +420,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: opacity 0.35s ease, color 2.5s ease-in-out;
 }
 .tut-text.shown { opacity: 1; }
+/* step 1: "Schalte den Ton ein!" above the egg, centred, a step smaller than the text (D143) */
+.tut-sound {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 18px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  font: 20px/1.2 var(--font);
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.tut-sound svg { width: 24px; height: 24px; flex: none; }
+.tut-sound.shown { opacity: 1; }
 .tut-text strong { font-weight: 700; } /* Unkempt's own bold */
 .phone.night .tut-text { color: #e7ebdf; }
 .egg {
@@ -604,4 +623,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pointer-events: none;
 }
 .mic-hint.shown { opacity: 1; }
+
+/* the home-screen app (D143): the game reaches the bottom edge (the keyboard panel goes down to it, its
+   keys clear of the home indicator); in Safari the strip under its toolbar stays black */
+@media (display-mode: standalone) {
+  .game-only .phone { margin-bottom: 0; }
+  .game-only .palette { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+}
 
