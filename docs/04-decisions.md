@@ -142,3 +142,4 @@
 | D136 | 2026-12-02 | The game's font is Unkempt (Google Fonts, regular + bold) instead of Cherry Cream Soda; tutorial 26 px / 1.15, other sizes scaled to look the same; real bold. | accepted | user |
 | D137 | 2026-12-02 | Larger text: tutorial 30 px, loading 24 px, menu and dialog 19–23 px (the egg gives way in step 5 on phones). | accepted | user |
 | D138 | 2026-12-02 | Text a bit smaller again: tutorial 28 px, loading 22 px, menu and dialog 18–21 px. | accepted | user |
+| D139 | 2026-12-02 | Tutorial text 25 px, so "Siehe da, dein neues Tamamoji!" fits one line on a 375 px screen (iPhone 13 mini); loading 20 px, menu and dialog 16–19 px. | accepted | user |
