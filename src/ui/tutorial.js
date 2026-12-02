@@ -22,6 +22,7 @@ const DREAMS = ['🥚', '⏲️', CHICK, '🍳'];
 const SOUND = { egg: YES, beside: ASK, swipe: NO };
 const GREETING = [72, 74, 76, 77, 79]; // C D E F G (MIDI)
 const TEXT_MARGIN = 22; // px left and right of the step's text
+const MIN_EGG = 0.68; // the egg shrinks at most to this (170 of 252 px) to make room for the text
 
 const STEPS = [
   {
@@ -185,27 +186,37 @@ export function buildTutorial(state, ui) {
    * bottom), the egg, its signs and the text are lifted that far (visually only, into the free space
    * above). Measured once things have settled.
    */
+  /**
+   * Make room for the step's text below the egg, for where things will be once the keyboard has slid
+   * in or out: lift the egg, its signs and the text (never past the logo); if that isn't enough, the egg
+   * shrinks towards its bottom (down to MIN_EGG), so its signs can come down with it; then smaller text
+   * (down to 16 px). All of it glides in the keyboard's own timing (CSS), so nothing jumps afterwards.
+   * Measured from the layout (offsets), so the movements themselves don't disturb it.
+   */
   function fit() {
     text.style.width = `${ui.stage.clientWidth - 2 * TEXT_MARGIN}px`; // the screen's width, less a margin
-    // measured from the layout (offsets), so the lift's own animation doesn't disturb it
-    const st = ui.stage.getBoundingClientRect();
-    const over = () => st.top + wrap.offsetTop + text.offsetTop + text.offsetHeight + 10 - st.bottom;
-    const room = () => Math.max(0, st.top + signs.offsetTop - ui.top() - 4); // lift no higher than just below the logo
-    // if lifting isn't enough (small screens): first a smaller egg (down to 170 px), then smaller text (down to 16 px)
-    ui.creature.style.removeProperty('--size');
     text.style.fontSize = '';
-    let egg = ui.creature.offsetWidth;
-    while (over() > room() && egg > 170) {
-      egg = Math.max(170, egg - 10);
-      ui.creature.style.setProperty('--size', `${egg}px`);
-    }
+    const st = ui.stage.getBoundingClientRect(); // in the tutorial the keyboard lies over the stage's bottom
+    const bottom = st.bottom - (keys ? ui.keyboardHeight() : 0);
+    const room = Math.max(0, st.top + signs.offsetTop - ui.top() - 4);
+    const H = wrap.offsetHeight;
+    const need = () => st.top + wrap.offsetTop + text.offsetTop + text.offsetHeight + 10 - bottom;
+    const scaleFor = (n) => (n <= room ? 1 : Math.max(MIN_EGG, 1 - (n - room) / H));
+    let n = need();
+    let s = scaleFor(n);
     let size = parseFloat(getComputedStyle(text).fontSize);
-    while (over() > room() && size > 16) {
+    while (n - (1 - s) * H > room && size > 16) {
       size -= 1;
       text.style.fontSize = `${size}px`;
+      n = need();
+      s = scaleFor(n);
     }
-    lift = Math.max(0, Math.min(room(), Math.ceil(over())));
-    wrap.style.transform = signs.style.transform = lift ? `translateY(${-lift}px)` : '';
+    const liftWrap = Math.max(0, Math.ceil(n));
+    const liftSigns = Math.min(room, Math.max(0, Math.ceil(n - (1 - s) * H)));
+    lift = liftWrap;
+    wrap.style.transform = liftWrap ? `translateY(${-liftWrap}px)` : '';
+    signs.style.transform = liftSigns ? `translateY(${-liftSigns}px)` : '';
+    egg.style.setProperty('--egg-scale', s.toFixed(3));
   }
 
   function setNight(on) {
@@ -256,13 +267,13 @@ export function buildTutorial(state, ui) {
       ui.dreaming(true);
       dreamTimer = setInterval(() => ui.dream(DREAMS[Math.floor(Math.random() * DREAMS.length)]), ui.dreamMs());
     } else ui.dreaming(false);
-    // the text comes once the screen has settled: after the night has come in, or the keyboard
+    // the text is placed now (still invisible) and everything glides to where it fits, together with
+    // the keyboard; it shows once the screen has settled: after the night has come in, or the keyboard
+    text.innerHTML = tHTML(step.text);
+    fit();
     textTimer = setTimeout(
       () => {
-        text.innerHTML = tHTML(step.text);
-        fit();
         text.classList.add('shown');
-        setTimeout(fit, 1700); // again, once the keyboard has slid away (if it did)
         // the hints come a while after the text (5 s)
         hintTimer = setTimeout(() => showHints(step.hints), 5000);
       },
@@ -357,7 +368,6 @@ export function buildTutorial(state, ui) {
     clearInterval(dreamTimer);
     phone.classList.remove('tutorial');
     wrap.style.transform = signs.style.transform = '';
-    ui.creature.style.removeProperty('--size');
     text.remove();
     hintLayer.remove();
     egg.remove();

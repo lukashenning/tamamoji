@@ -28,7 +28,9 @@ export function buildMenu(root, on) {
   function show() {
     if (open) return;
     open = true;
-    fillSign(close, '❌'); // the game's drawn ✗ (once its drawings have loaded)
+    fillSign(close, '❌'); // the game's drawn ✗ (once its drawings have loaded), in grey
+    close.querySelector('path')?.setAttribute('fill', 'currentColor');
+    close.querySelector('path')?.setAttribute('stroke', 'currentColor');
     close.setAttribute('aria-label', t('menu.close'));
     micItem.hidden = on.inTutorial(); // nothing to listen yet in the tutorial
     list.hidden = false;

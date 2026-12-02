@@ -315,18 +315,28 @@ small screens made smaller (down to 170 px), then the text (down to 16 px) — D
 
 Tapping the logo slides a sheet up from below (`src/ui/menu.js`), with left-aligned items and icons:
 **Mic-Mode** (microphone; not shown in the tutorial), **Freunde einladen** (share icon; opens the
-phone's share dialog with the game's link, or copies the link where there is none) and **Neues
-Tamamoji** (one of the egg drawings as icon, in red). The game's drawn ✗ in the top right closes it (so
-do a tap beside it and Escape). "Neues Tamamoji" asks in the same sheet, its height changing smoothly:
+phone's share sheet with the game's link, e.g. for WhatsApp; phones only allow it on https, so not on
+the local network address; elsewhere the link is copied) and **Neues Tamamoji** (one of the egg
+drawings as icon, in red). The sheet is off-white like the day background, the items have no box. The
+game's drawn ✗ in grey in the top right closes it (so do a tap beside it and Escape). "Neues Tamamoji" asks in the same sheet, its height changing smoothly:
 "Möchtest du dein Tamamoji freilassen und ein neues besorgen?" — "Ja sicher" / "Nein, doch nicht".
 
 "Ja sicher" sets the creature free (it is deleted at once) and it leaves a **farewell letter**
 (`src/ui/letter.js`): a sheet of paper with a shadow, the creature in a random pose on top and a dream
-of it below, 9 signs at level 1 up to 24 at level 5 (`letterLength`). Below the paper: "Dein Tamamoji
-hat dir einen Abschiedsbrief geschrieben. Adieu!" A tap anywhere starts the tutorial for the next one.
+of it below, 9 signs at level 1 up to 24 at level 5 (`letterLength`). The paper is as tall as its
+contents (the creature's box is trimmed to what is drawn), with two emoji lines between creature and
+signs; it slides up from the lower edge to the middle, and only then does the text appear below it:
+"Dein Tamamoji hat dir einen Abschiedsbrief geschrieben. Adieu!" A tap starts the tutorial for the
+next one.
 In the tutorial (no creature yet), "Ja sicher" simply starts it again.
 
 In mic mode a hint next to the sound wave ("Nähere dich einem anderen Tamamoji im Mic-Mode und mach den
 Ton laut.") fades away after 10 s. The tutorial's keyboard is a real random set of the hour (16
 emojis drawn when it first appears, kept on reload); the key you feed it shows again before its answer.
+
+D141: in the tutorial the keyboard slides in over the stage's bottom (the stage keeps its height), and
+the egg, its signs and the text glide to where the text fits in the keyboard's own timing (the egg may
+shrink towards its bottom), computed when the step begins, so nothing jumps; the tutorial texts have no
+written line breaks. Behind the game (beside the notch, under the browser's bars) it is black; the game
+stays inside the safe area.
 

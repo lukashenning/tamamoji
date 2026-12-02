@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!-- the browser's own bars and background take the game's colour (night sky while it sleeps, set by main.js) -->
-    <meta name="theme-color" content="#f8f8f8" id="theme-color" />
+    <!-- the browser's own bars and the page behind the game: black (D141) -->
+    <meta name="theme-color" content="#000000" id="theme-color" />
     <title>Tamamoji</title>
     <link rel="manifest" href="manifest.json" />
     <!-- the game's font, Unkempt (D136): loaded without holding up the first paint (the system font shows
@@ -17,7 +17,7 @@
     <!-- loading screen (D124): everything it needs is here, so it is on screen with the very first
          paint; the game's own stylesheet and scripts are loaded only after the logo (script below) -->
     <style>
-      html.booting, html.booting body { margin: 0; background: #161d3a; }
+      html.booting, html.booting body { margin: 0; background: #000; }
       #boot {
         position: fixed;
         inset: 0;

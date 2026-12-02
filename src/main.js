@@ -469,7 +469,7 @@ function sleepClouds(tiredness, asleep) {
  * always notice a changed one.
  */
 function setTheme(night) {
-  const color = night ? '#161d3a' : '#f8f8f8';
+  const color = '#000000'; // black by day and by night (D141); it used to follow the sky
   const old = document.getElementById('theme-color');
   if (old.content === color) return;
   const meta = document.createElement('meta');
@@ -548,6 +548,7 @@ const tutorialUI = {
   phone: document.querySelector('.phone'),
   stage: document.querySelector('.stage'),
   top: () => document.getElementById('logo').getBoundingClientRect().bottom, // the egg is never lifted past it
+  keyboardHeight: () => kbWrap.firstElementChild.getBoundingClientRect().height, // its full height, also while hidden
   wrap: document.querySelector('.creature-wrap'),
   creature: el.creature,
   signs: el.signs,
