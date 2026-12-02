@@ -143,6 +143,18 @@ Nothing is drawn until the art has loaded; if `parts.json` can't be fetched, the
 (after 1, 2, 4, 8, 8, … s) and the loading screen stays until it has it (the old placeholder shapes
 are gone).
 
+## High-resolution sheets (D130)
+
+The part sheets also exist as sharp PDFs (one page per sheet, in the order of `art/sheets/<part>-<n>`),
+kept as `art/sheets/<part>.pdf`. `python3 scripts/rextract_hires.py <part> <sheets.pdf> --render <bin>`
+(`<bin>`: `swiftc -O scripts/render_pdf.swift -o <bin>`, a small macOS page renderer) renders each page
+at 2600 px to find the boxes and at 5200 px to read the ink, so every drawing is traced from 4× as
+many pixels (the tracer's simplifying scales along: `trace(…, px=2)`). Every row is checked against
+the drawings it replaces (their outlines must overlap) before anything is written; objects get their
+fills again too. It takes ~4 min per part, so the parts are best run at the same time (one process
+each). On the nose PDF's page 3 the last row is cut off at the page's edge, so nose style 15 keeps
+its earlier drawings.
+
 ## Elemental signs ✓ ✗ ? (D117)
 
 ✅ ❌ ❓ are not shown as emojis but as the user's hand-drawn marks, wherever they appear (the sign row

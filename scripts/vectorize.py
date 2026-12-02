@@ -135,9 +135,11 @@ def soften(grid):
     return [[sum(k[d + 2] * tmp[min(h - 1, max(0, y + d))][x] for d in range(-2, 3)) for x in range(w)] for y in range(h)]
 
 
-def trace(grid, sx, sy):
-    """Ink grid → SVG path data in frame units (or '' if there's nothing)."""
-    loops = [simplify(l) for l in contours(soften(grid)) if area(l) >= MIN_AREA]
+def trace(grid, sx, sy, px=1.0):
+    """Ink grid → SVG path data in frame units (or '' if there's nothing). `px`: how many grid cells
+    one pixel of a ~215 px box is (2 for a sheet rendered twice as large), so simplifying and the
+    speck size keep the same real size."""
+    loops = [simplify(l, SIMPLIFY * px) for l in contours(soften(grid)) if area(l) >= MIN_AREA * px * px]
     return svg_path(loops, sx, sy)
 
 
