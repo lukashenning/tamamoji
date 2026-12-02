@@ -191,7 +191,7 @@ The tutorial (`src/ui/tutorial.js`) shows an egg instead of a creature: the user
 boxes and traces the drawings on the creature's frame, like the parts; it writes `art/eggs/egg/NN.svg`,
 `art/eggs/crack/NN.svg` and `assets/eggs.json`, and keeps the sheet as `art/sheets/eggs-<n>.pdf`.
 Each tutorial gets one random gbc1 colour (darkened like the parts if too light) and a random order
-of the 12 eggs (one per step); while it hatches, it shows a random cracking egg every second.
+of the 12 eggs (one per step); while it hatches, it shows one cracking egg, picked at random.
 (Two boxes one above the other whose lines touch, e.g. through a bold number between them, are now
 split into both boxes by `find_boxes`.)
 

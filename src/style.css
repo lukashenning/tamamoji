@@ -437,38 +437,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes heard { 0% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
 
 /* ── tutorial (D126, src/ui/tutorial.js): the egg, its texts and the gesture hints ── */
-.phone.tutorial .creature { visibility: hidden; --size: 220px; } /* no creature yet; the egg is a bit smaller */
+.phone.tutorial .creature { opacity: 0; transition: opacity 0.6s ease; } /* no creature yet (it fades away) */
+.phone.tutorial .creature-wrap, .phone.tutorial .signs { transition: transform 0.5s ease; } /* lifted if the text needs room */
+/* the step's text, below the egg, outside the layout */
 .tut-text {
-  flex: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 4; /* above the clouds */
   box-sizing: border-box;
-  max-width: 340px;
-  min-height: 6em;
-  padding: 0 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  width: min(360px, calc(100vw - 32px));
+  padding: 0 6px;
+  transform: translateX(-50%);
+  text-align: left;
+  font: 17px/1.42 ui-sans-serif, system-ui, -apple-system, sans-serif;
   color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 0.35s ease, color 2.5s ease-in-out;
 }
+.tut-text.shown { opacity: 1; }
 .phone.night .tut-text { color: #e7ebdf; }
 .egg {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 0;
   transform-origin: 50% 75%;
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition: opacity 0.6s ease;
   animation: egg-breathe 3.6s ease-in-out infinite;
 }
+.egg.in { opacity: 1; }
 .egg svg { display: block; width: 100%; height: 100%; }
 .egg.asleep { animation-duration: 6.5s; }
 .egg.hatching { animation: egg-wobble 0.9s ease-in-out infinite; }
-.egg.hatched { opacity: 0; transform: scale(1.15); animation: none; }
 @keyframes egg-breathe { 0%, 100% { transform: scale(1); } 50% { transform: translateY(-1px) scale(1.018); } }
 @keyframes egg-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-.creature.hatched { animation: hatch-in 0.8s ease-out; }
-@keyframes hatch-in { from { opacity: 0; transform: scale(0.9); } }
 /* hints: green = tap the egg (✓), blue = tap beside it (❓), red = swipe (✗); in the colours of the signs */
 .hints { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .hint { position: absolute; width: 0; height: 0; transition: opacity 0.4s ease; }
@@ -478,10 +482,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hint-swipe { --c: #a3434b; }
 .hint .dot {
   position: absolute;
-  left: -11px;
-  top: -11px;
-  width: 22px;
-  height: 22px;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--c);
 }

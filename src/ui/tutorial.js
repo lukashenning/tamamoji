@@ -79,34 +79,35 @@ export function newTutorial(eggCount = 12) {
 /**
  * @param {object} state  saved progress (or a newTutorial())
  * @param {object} ui     the game's pieces and helpers (main.js)
+ * Nothing shows until begin() (main.js calls it once the screen has turned blank).
  */
 export function buildTutorial(state, ui) {
-  const { phone, stage, wrap, signs } = ui;
+  const { phone, wrap, signs } = ui;
   phone.classList.add('tutorial');
-  const text = document.createElement('div');
-  text.className = 'tut-text';
-  stage.insertBefore(text, stage.firstChild);
   const egg = document.createElement('div');
   egg.className = 'egg';
   wrap.append(egg);
   const hintLayer = document.createElement('div');
   hintLayer.className = 'hints';
   wrap.append(hintLayer);
+  // the step's text, below the egg (outside the layout: it doesn't move anything)
+  const text = document.createElement('div');
+  text.className = 'tut-text';
+  wrap.append(text);
 
   let art = null; // { frame, eggs, cracks }
+  let begun = false;
   let busy = false; // between a right answer and the next step
+  let night = false;
+  let keys = false; // the keyboard is in
+  let lift = 0; // px the egg, its signs and the text are lifted so the text clears the keyboard
+  let textTimer = 0;
+  let hintTimer = 0;
   let dreamTimer = 0;
-  let crackTimer = 0;
-  let crack = -1;
   const color = inkColor(GBC1[state.color % GBC1.length]);
-  const ready = loadEggs().then((a) => {
-    art = a;
-    show(false);
-  });
+  const ready = loadEggs().then((a) => (art = a));
 
-  function save() {
-    saveTutorial(state);
-  }
+  const save = () => saveTutorial(state);
 
   function drawEgg(d) {
     if (!art || !d) return;
@@ -114,20 +115,36 @@ export function buildTutorial(state, ui) {
     egg.innerHTML = `<svg viewBox="0 0 ${fw} ${fh}" preserveAspectRatio="none"><path fill="${color}" fill-rule="evenodd" d="${d}"/></svg>`;
   }
 
-  function eggPath(step) {
-    return art.eggs[state.order[step % state.order.length] % art.eggs.length];
+  // ── the signs above it, as in the game: since your last ✓ or ✗ (with it), its newest on the right of
+  // the middle; a ✓ ✗ ❓ shows only while it is the newest. Yours at half strength. ──
+  let row = []; // { tok, mine, node }
+  const ELEMENTAL = [YES, NO, ASK];
+  function addSign(tok, mine) {
+    const last = row[row.length - 1];
+    if (last && ELEMENTAL.includes(last.tok)) drop(row.pop()); // a ✓ ✗ ❓ shows only while newest
+    if (mine && (tok === YES || tok === NO)) while (row.length) drop(row.shift()); // your ✓ ✗ start afresh
+    const node = document.createElement('span');
+    node.className = 'sign';
+    fillSign(node, tok);
+    node.style.transform = 'translateX(74px)'; // comes in from the right
+    node.style.opacity = '0';
+    signs.append(node);
+    node.getBoundingClientRect();
+    row.push({ tok, mine, node });
+    while (row.length > 5) drop(row.shift());
+    placeRow();
   }
-
-  /** The signs above it: yours (half strength) and its, newest in the middle. */
-  function showSigns(list) {
-    signs.replaceChildren();
-    list.forEach(({ tok, mine }, k) => {
-      const node = document.createElement('span');
-      node.className = 'sign';
-      fillSign(node, tok);
-      node.style.transform = `translateX(${-(list.length - 1 - k) * 74}px)`;
-      node.style.opacity = mine ? '0.5' : '1';
-      signs.append(node);
+  function drop(r) {
+    r.node.style.opacity = '0';
+    setTimeout(() => r.node.remove(), 450);
+  }
+  function clearRow() {
+    while (row.length) drop(row.shift());
+  }
+  function placeRow() {
+    row.forEach((r, k) => {
+      r.node.style.transform = `translateX(${-(row.length - 1 - k) * 74}px)`;
+      r.node.style.opacity = r.mine ? '0.5' : '1';
     });
   }
 
@@ -141,9 +158,9 @@ export function buildTutorial(state, ui) {
     const x = (v) => ((v - w.left) / w.width) * 100 + '%';
     const y = (v) => ((v - w.top) / w.height) * 100 + '%';
     const at = {
-      egg: [b.left + b.width * 0.55, b.top + b.height * 0.55],
-      beside: [b.right + Math.max(34, b.width * 0.35), b.top + b.height * 0.45],
-      swipe: [b.left + b.width / 2, b.bottom + 34],
+      egg: [b.left + b.width * 0.55, b.top + b.height * 0.5],
+      beside: [b.right + Math.max(40, b.width * 0.38), b.top + b.height * 0.45],
+      swipe: [b.left + b.width / 2, b.bottom - b.height * 0.08],
     };
     for (const kind of kinds) {
       if (state.done.includes(kind)) continue;
@@ -157,41 +174,84 @@ export function buildTutorial(state, ui) {
     }
   }
 
+  /**
+   * The text is below the egg, outside the layout: if it would reach under the keyboard (or past the
+   * bottom), the egg, its signs and the text are lifted that far (visually only, into the free space
+   * above). Measured once things have settled.
+   */
+  function fit() {
+    const bottom = ui.stage.getBoundingClientRect().bottom;
+    const over = text.getBoundingClientRect().bottom + lift + 10 - bottom;
+    lift = Math.max(0, Math.ceil(over));
+    wrap.style.transform = signs.style.transform = lift ? `translateY(${-lift}px)` : '';
+  }
+
+  function setNight(on) {
+    night = on;
+    ui.night(on);
+  }
+
   /** Show the current step (fresh: it has just begun, so it plays its sign). */
   function show(fresh) {
     const step = STEPS[state.step];
-    text.style.opacity = '0';
-    setTimeout(() => {
-      text.innerHTML = step.text;
-      text.style.opacity = '1';
-    }, fresh ? 220 : 0);
-    if (!step.hatching) drawEgg(eggPath(state.step));
+    clearTimeout(textTimer);
+    clearTimeout(hintTimer);
+    clearInterval(dreamTimer);
+    text.classList.remove('shown');
+    hintLayer.replaceChildren();
+    if (step.hatching) {
+      // one cracking egg, picked at random (and kept)
+      if (state.crack === undefined) {
+        state.crack = Math.floor(Math.random() * art.cracks.length);
+        save();
+      }
+      drawEgg(art.cracks[state.crack % art.cracks.length]);
+    } else drawEgg(art.eggs[state.order[state.step % state.order.length] % art.eggs.length]);
     egg.classList.toggle('asleep', !!step.asleep);
     egg.classList.toggle('hatching', !!step.hatching);
-    ui.keyboard(!!step.keys);
-    ui.night(!!step.asleep);
-    const list = [];
-    if (step.fed) list.push({ tok: CHICK, mine: true });
-    if (step.says) list.push({ tok: step.says });
-    showSigns(list);
-    if (fresh && step.says) ui.melody(step.says, DEFAULT_VOICE);
-    requestAnimationFrame(() => showHints(step.hints));
-    clearInterval(dreamTimer);
-    clearInterval(crackTimer);
+    const keysCome = !!step.keys && !keys;
+    keys = !!step.keys;
+    ui.keyboard(keys);
+    // falling asleep: the night comes first, then the text (after the sky has turned)
+    const turnsNight = !!step.asleep && !night;
+    if (step.asleep) clearRow(); // a new session after sleep, as in the game
+    setNight(!!step.asleep);
+    if (fresh) {
+      if (step.says) {
+        addSign(step.says, false);
+        ui.melody(step.says, DEFAULT_VOICE);
+      }
+    } else {
+      if (step.fed) addSign(CHICK, true);
+      if (step.says) addSign(step.says, false);
+    }
     if (step.asleep) {
       ui.dreaming(true);
       dreamTimer = setInterval(() => ui.dream(DREAMS[Math.floor(Math.random() * DREAMS.length)]), ui.dreamMs());
     } else ui.dreaming(false);
-    if (step.hatching) {
-      const next = () => {
-        let k = crack;
-        while (art.cracks.length > 1 && k === crack) k = Math.floor(Math.random() * art.cracks.length);
-        crack = k;
-        drawEgg(art.cracks[crack]);
-      };
-      next();
-      crackTimer = setInterval(next, 1000);
-    }
+    // the text comes once the screen has settled: after the night has come in, or the keyboard
+    textTimer = setTimeout(
+      () => {
+        text.innerHTML = step.text;
+        fit();
+        text.classList.add('shown');
+        setTimeout(fit, 1700); // again, once the keyboard has slid away (if it did)
+        // the hints come a moment after the text
+        hintTimer = setTimeout(() => showHints(step.hints), 2000);
+      },
+      turnsNight ? 2600 : keysCome ? 1750 : 300,
+    );
+  }
+
+  /** Start showing it (the screen has turned blank). */
+  async function begin() {
+    if (begun) return;
+    begun = true;
+    await ready;
+    egg.classList.add('in');
+    show(state.step === 0 && !state.started);
+    state.started = true;
+    save();
   }
 
   function advance() {
@@ -205,26 +265,30 @@ export function buildTutorial(state, ui) {
     }, 650);
   }
 
-  /** An input from the player: 'egg' | 'beside' | 'swipe' | 'pick'. */
-  function input(kind) {
+  /** An input from the player: 'egg' | 'beside' | 'swipe' | 'pick' (tok: the key's sign). */
+  function input(kind, tok) {
     const step = STEPS[state.step];
-    if (busy || !art || !step.accept.includes(kind)) return;
-    if (SOUND[kind]) ui.melody(SOUND[kind], PLAYER_VOICE, 0.8, -1); // your ✓ ✗ ❓ as in the game
-    if (kind === 'pick') showSigns([{ tok: CHICK, mine: true }]);
+    if (!begun || busy || !art || !step.accept.includes(kind)) return;
+    if (step.hatching) {
+      // it hatches: the text goes and the creature takes the egg's place, right away
+      busy = true;
+      return void ui.hatch();
+    }
+    // your sign, shown and played as in the game (waking it counts as your ❓, as in the game)
+    const sign = step.asleep ? ASK : SOUND[kind];
+    if (step.asleep) ui.dreaming(false); // the dream sounds stop the moment you wake it
+    if (sign) {
+      ui.melody(sign, PLAYER_VOICE, 0.8, -1);
+      addSign(sign, true);
+    } else addSign(tok || CHICK, true);
     if (step.all) {
       if (!state.done.includes(kind)) state.done.push(kind);
       save();
       hintLayer.querySelector(`[data-kind="${kind}"]`)?.classList.add('gone');
       if (state.done.length < step.hints.length) return;
     }
-    if (step.asleep) ui.dreaming(false); // the dream sounds stop the moment you wake it
-    if (step.hatching) {
-      busy = true;
-      clearInterval(crackTimer);
-      egg.classList.add('hatched');
-      return void setTimeout(ui.hatch, 450);
-    }
     hintLayer.querySelectorAll('.hint').forEach((h) => h.classList.add('gone'));
+    clearTimeout(hintTimer); // a hint not shown yet won't come any more
     advance();
   }
 
@@ -239,19 +303,26 @@ export function buildTutorial(state, ui) {
 
   function destroy() {
     removeEventListener('resize', onResize);
+    clearTimeout(textTimer);
+    clearTimeout(hintTimer);
     clearInterval(dreamTimer);
-    clearInterval(crackTimer);
     phone.classList.remove('tutorial');
+    wrap.style.transform = signs.style.transform = '';
     text.remove();
     hintLayer.remove();
-    signs.replaceChildren();
     egg.remove();
+    for (const r of row) r.node.remove();
+    row = [];
   }
 
-  const onResize = () => requestAnimationFrame(() => showHints(STEPS[state.step]?.hints));
+  const onResize = () =>
+    requestAnimationFrame(() => {
+      fit();
+      if (hintLayer.children.length) showHints(STEPS[state.step]?.hints);
+    });
   addEventListener('resize', onResize);
 
-  return { ready, input, onEgg, destroy };
+  return { ready, begin, input, onEgg, destroy };
 }
 
 async function loadEggs() {

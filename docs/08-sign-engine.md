@@ -274,9 +274,17 @@ at the same step. Each step accepts only its own input (tap on the egg = ✓, ta
    hints at once, each disappears when done; all three go on.
 7. "Wenn es müde ist, schläft das Tamamoji einfach ein. …" — it sleeps (night sky, a few clouds,
    dreams of 🥚 ⏲️ 🐣 🍳 with dream sounds); tap the egg to wake it.
-8. "Nanu? Es schlüpft!" — the egg cracks (a different cracking drawing every second, wobbling); a tap
+8. "Nanu? Es schlüpft!" — the egg cracks (one cracking drawing, wobbling); a tap
    on or beside it hatches it: the creature is made, the hour's keyboard comes in, the game begins.
 
-Your ✓ ✗ ❓ sound as in the game, and its 🥚 🍳 ⏲️ have their melodies. Mic mode isn't available during
-the tutorial. Two corrections to the user's texts: "müde" (lower case) and "zur Verfügung".
+Your ✓ ✗ ❓ sound and show above the egg as in the game (waking it counts as your ❓), and its 🥚 🍳 ⏲️
+have their melodies. Mic mode isn't available during the tutorial.
+
+How it looks (D127): entering it, the screen first turns blank (the creature, its signs and the keyboard
+go, night turns to day); only then does the first step show. Each step's text is below the egg,
+left-aligned, outside the layout (if it would reach under the keyboard, the egg, its signs and the
+text are lifted just enough, visually only). The text comes once the screen has settled: after the
+night has come in (sleep step) or the keyboard has slid in. The hint circles come 2 s after the text.
+While it hatches it shows one cracking egg, picked at random. The tap that hatches it makes the
+creature at once: the text goes and the creature takes the egg's place right away. Two corrections to the user's texts: "müde" (lower case) and "zur Verfügung".
 

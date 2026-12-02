@@ -558,19 +558,35 @@ const tutorialUI = {
   hatch,
 };
 
-/** Start the tutorial (or go on with a saved one). There is no creature while it runs. */
-function startTutorial(saved) {
+/**
+ * Start the tutorial (or go on with a saved one). There is no creature while it runs. The screen first
+ * turns blank (the creature, its signs and the keyboard go, night turns to day); only then does the
+ * first step show: after `beginAfter` ms, or (null) when main.js calls begin() itself (at startup,
+ * once the loading screen has gone).
+ */
+function startTutorial(saved, beginAfter = null) {
   if (s.mic) setMic(false);
   if (s.tut) s.tut.destroy();
   if (s.save) renderSigns([]);
+  const wasNight = document.querySelector('.phone').classList.contains('night');
+  const keysShown = kbShown;
   clearDreams();
   setDreaming(false);
+  el.label.textContent = '';
+  muteBtn.hidden = true;
+  slideKeyboard(false);
+  sleepClouds(0.15, false);
   s.save = s.mind = null;
   s.why = null;
   s.replyAt = s.wakeAt = null;
   const state = saved || newTutorial();
   if (!saved) saveTutorial(state);
   s.tut = buildTutorial(state, tutorialUI);
+  if (beginAfter !== null) {
+    const tut = s.tut;
+    // wait for the slowest of: the night fading (2.5 s), the keyboard sliding away (1.6 s), the creature fading (0.6 s)
+    setTimeout(() => tut.begin(), wasNight ? 2700 : keysShown ? 1800 : Math.max(beginAfter, 800));
+  }
 }
 
 /** The egg hatches: only now is the creature made, and the game begins. */
@@ -579,7 +595,6 @@ function hatch() {
   s.tut = null;
   clearTutorial();
   load(newCreature(Date.now(), s.params));
-  el.creature.classList.add('hatched');
   render();
   if (!gameOnly()) updatePanel(s);
 }
@@ -626,7 +641,7 @@ const handlers = {
   reset() {
     // a new creature comes from the tutorial (D126): the current one is gone right away
     clearCreature();
-    startTutorial(null);
+    startTutorial(null, 0);
   },
   toggleSound() {
     unlockAudio();
@@ -744,7 +759,7 @@ if ('serviceWorker' in navigator) {
 const look = buildCreature(el.creature);
 s.styleCount = look.styleCount;
 const palette = buildPalette(document.getElementById('palette'), {
-  onPick: (tok) => (s.tut ? s.tut.input('pick') : playerSend(tok)),
+  onPick: (tok) => (s.tut ? s.tut.input('pick', tok) : playerSend(tok)),
 });
 gestures(document.querySelector('.stage'), el.creature);
 const updatePanel = buildPanel(document.getElementById('panel'), handlers);
@@ -798,7 +813,11 @@ if (s.mind) updatePanel(s);
 Promise.all([look.ready, s.tut?.ready]).then(() => {
   setTimeout(() => {
     tick(); // its look and sleep state are in place under the loading sky
-    requestAnimationFrame(endBoot);
+    requestAnimationFrame(() => {
+      endBoot();
+      // the tutorial's first step shows once the loading screen has gone
+      if (s.tut) setTimeout(() => s.tut?.begin(), 1500);
+    });
   }, Math.max(0, 700 - performance.now())); // performance.now() counts from the page's start
 });
 
