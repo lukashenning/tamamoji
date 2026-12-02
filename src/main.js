@@ -544,7 +544,9 @@ function driftClouds(now) {
 const tutorialUI = {
   phone: document.querySelector('.phone'),
   stage: document.querySelector('.stage'),
+  top: () => document.getElementById('logo').getBoundingClientRect().bottom, // the egg is never lifted past it
   wrap: document.querySelector('.creature-wrap'),
+  creature: el.creature,
   signs: el.signs,
   keyboard(show) {
     palette.setRecent([]);

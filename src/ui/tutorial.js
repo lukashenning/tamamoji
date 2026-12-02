@@ -186,9 +186,24 @@ export function buildTutorial(state, ui) {
    */
   function fit() {
     text.style.width = `${ui.stage.clientWidth - 2 * TEXT_MARGIN}px`; // the screen's width, less a margin
-    const bottom = ui.stage.getBoundingClientRect().bottom;
-    const over = text.getBoundingClientRect().bottom + lift + 10 - bottom;
-    lift = Math.max(0, Math.ceil(over));
+    // measured from the layout (offsets), so the lift's own animation doesn't disturb it
+    const st = ui.stage.getBoundingClientRect();
+    const over = () => st.top + wrap.offsetTop + text.offsetTop + text.offsetHeight + 10 - st.bottom;
+    const room = () => Math.max(0, st.top + signs.offsetTop - ui.top() - 4); // lift no higher than just below the logo
+    // if lifting isn't enough (small screens): first a smaller egg (down to 170 px), then smaller text (down to 16 px)
+    ui.creature.style.removeProperty('--size');
+    text.style.fontSize = '';
+    let egg = ui.creature.offsetWidth;
+    while (over() > room() && egg > 170) {
+      egg = Math.max(170, egg - 10);
+      ui.creature.style.setProperty('--size', `${egg}px`);
+    }
+    let size = parseFloat(getComputedStyle(text).fontSize);
+    while (over() > room() && size > 16) {
+      size -= 1;
+      text.style.fontSize = `${size}px`;
+    }
+    lift = Math.max(0, Math.min(room(), Math.ceil(over())));
     wrap.style.transform = signs.style.transform = lift ? `translateY(${-lift}px)` : '';
   }
 
@@ -332,6 +347,7 @@ export function buildTutorial(state, ui) {
     clearInterval(dreamTimer);
     phone.classList.remove('tutorial');
     wrap.style.transform = signs.style.transform = '';
+    ui.creature.style.removeProperty('--size');
     text.remove();
     hintLayer.remove();
     egg.remove();

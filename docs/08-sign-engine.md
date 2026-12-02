@@ -305,3 +305,7 @@ new tutorial also turns the dream sounds on.
 
 Falling asleep ends mic mode (D132). The game's text uses the font Combo (Google Fonts, loaded without
 holding up the first paint; the system font until it is there); the lab panel keeps the system font.
+Combo looks small, so the game's texts are larger (tutorial 24 px, loading 20 px, menu and dialog
+19–20 px); bold words get a thin outline (Combo has one weight). If a tutorial text doesn't fit above
+the keyboard, the egg is lifted (never past the logo), then on small screens made smaller (down to
+170 px), then the text (down to 16 px) — D133.
