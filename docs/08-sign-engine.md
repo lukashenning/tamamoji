@@ -357,3 +357,11 @@ D144: the edge strips were not enough while taps passed through them: Safari col
 element it finds at the screen's edge by hit-testing, so the strips now catch taps and are 4 px tall
 (only covering spare margin). The "Schalte den Ton ein!" note vanishes at once with the first tap.
 
+D145: how iOS 26 Safari colours its bars (third-party write-ups, not Apple docs: hawkshift.com/research/
+ios-26-safari-status-bar, domfly.com/blog/ios-safari-toolbar-color, gist fozzedout/5e779253…): it ignores
+theme-color in a tab; it takes the first fixed, full-width element about 4 px from the top (3 px from the
+bottom) edge that is taller than about 10 px, else the body's background; it reads that early and again
+only on scrolling or when the theme-color tag changes. So: the black edge strips are 12 px tall and hang
+mostly off the screen (about 6 px show), the phone layout (which shows them) is set in <head> before the
+first paint, and after loading the theme-color tag is changed briefly so Safari reads the colour again.
+

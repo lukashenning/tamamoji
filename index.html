@@ -21,13 +21,15 @@
          paint; the game's own stylesheet and scripts are loaded only after the logo (script below) -->
     <style>
       html.booting, html.booting body { margin: 0; background: #000; }
-      /* black strips at the screen's very top and bottom edge, above everything (D143, D144): Safari
-         colours its bars after the element it finds at the screen's edges (by hit-testing, like a tap),
-         so these must catch taps (or it looks past them to the night sky) and be a few px tall. The
-         home-screen app's keyboard panel reaches the bottom edge instead. */
-      .edge { position: fixed; left: 0; right: 0; z-index: 2000; background: #000; }
-      .edge-top { top: 0; height: max(4px, env(safe-area-inset-top)); }
-      .edge-bottom { bottom: 0; height: max(4px, env(safe-area-inset-bottom)); }
+      /* black strips at the screen's very top and bottom edge, above everything (D145). iOS 26 Safari
+         colours its bars from the first fixed, full-width element it finds ~4 px from the top (and ~3 px
+         from the bottom) edge, which must be taller than ~10 px; it reads that early and again only on
+         scrolling (so the loading screen's night sky stuck). These strips are 12 px tall but hang mostly
+         off the screen, so only a thin black line shows. The home-screen app's keyboard panel reaches
+         the bottom edge instead of the bottom strip. */
+      .edge { position: fixed; left: 0; right: 0; z-index: 2000; height: 12px; background-color: #000; }
+      .edge-top { top: -6px; }
+      .edge-bottom { bottom: -6px; }
       html:not(.game-only) .edge { display: none; }
       @media (display-mode: standalone) { .edge-bottom { display: none; } }
       #boot {
@@ -82,6 +84,10 @@
       #boot.leaving .sky, #boot.leaving .status { opacity: 0; }
       #boot.leaving { pointer-events: none; }
     </style>
+    <script>
+      // the phone layout before anything is drawn (the black edge strips need it from the first paint)
+      if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) document.documentElement.classList.add('game-only');
+    </script>
   </head>
   <body>
     <div class="edge edge-top"></div>
