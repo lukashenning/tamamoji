@@ -148,7 +148,7 @@ function tick() {
   s.clock.tick();
   const now = s.clock.now();
   const m = s.mind;
-  const idleMs = m.idleSleepMs(); // shorter the more tired; never at full energy
+  const idleMs = m.idleSleepMs(); // at most 30 s, shorter the more tired
 
   // left alone since: its last entry; in mic mode your (or a heard) last sign, its waking, or switching
   // mic mode on, since its own ❓ calls don't count as company

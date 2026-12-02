@@ -90,8 +90,8 @@ When you press ☐ again and again, it simply chains predictions, like dreaming,
 
 ## Sleep
 
-- **Left alone** it falls asleep after 2 min × its energy: at 90% after ~1:50, at 50% after 1 min,
-  at 25% after 30 s (never sooner than 10 s). **At 100% energy it doesn't fall asleep.**
+- **Left alone** it falls asleep after 30 s × its energy (D121): at 100% after 30 s, at 50% after 15 s
+  (never sooner than 10 s). Even at full energy it drifts off after at most 30 s without activity.
 - **Mid-conversation** it can nod off below 40% energy, the more tired the likelier: per turn of its
   50% × ((40% − energy) / 40%)²: at 30% 3%, at 20% 13%, at 10% 28%; at 0% it falls asleep.
 - **Waking by itself**: once rested (100%), 1–4 s later (while the app is open).

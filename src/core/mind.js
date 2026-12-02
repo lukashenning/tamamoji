@@ -321,11 +321,10 @@ export class Mind {
     return c * this.levelFactor(p.levelWait); // more ☐ with higher levels
   }
 
-  /** How long it stays awake when left alone: shorter the more tired it is; never at full energy. */
+  /** How long it stays awake when left alone: at most 30 s (at full energy), shorter the more tired. */
   idleSleepMs() {
-    const e = this.energy / this.capacity;
-    if (e >= 1) return Infinity;
-    return Math.max(this.p.idleSleepMinSec * 1000, this.p.idleSleepMin * 60000 * Math.max(0, e));
+    const e = Math.min(1, this.energy / this.capacity);
+    return Math.max(this.p.idleSleepMinSec * 1000, this.p.idleSleepMaxSec * 1000 * Math.max(0, e));
   }
 
   label() {
