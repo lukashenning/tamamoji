@@ -303,9 +303,9 @@ The creature's melodies play at 70% (`CREATURE_VOLUME`), yours as before. When t
 a new tutorial it greets you with five notes up a major scale (C D E F G, 0.75 s), without a sign; a
 new tutorial also turns the dream sounds on.
 
-Falling asleep ends mic mode (D132). The game's text uses the font Combo (Google Fonts, loaded without
-holding up the first paint; the system font until it is there); the lab panel keeps the system font.
-Combo looks small, so the game's texts are larger (tutorial 28 px with automatic hyphenation, loading 20 px, menu and dialog
-19–20 px); bold words get a thin outline (Combo has one weight). If a tutorial text doesn't fit above
-the keyboard, the egg is lifted (never past the logo), then on small screens made smaller (down to
-170 px), then the text (down to 16 px) — D133.
+Falling asleep ends mic mode (D132). The game's text uses the font Cherry Cream Soda (Google Fonts, D135;
+before: Combo), loaded without holding up the first paint (the system font until it is there); the lab
+panel keeps the system font. Sizes: tutorial 23 px (as big as Combo looked at 28 px) with automatic
+hyphenation, loading 17 px, menu and dialog 14–16 px; bold words get a thin outline (one weight only).
+If a tutorial text doesn't fit above the keyboard, the egg is lifted (never past the logo), then on
+small screens made smaller (down to 170 px), then the text (down to 16 px) — D133.

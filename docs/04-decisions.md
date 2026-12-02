@@ -138,3 +138,4 @@
 | D132 | 2026-12-02 | Tutorial step 6: the egg answers each gesture with one of 🥚 ⏲️ 🐣 🍳. Falling asleep ends mic mode. Tutorial text across the screen's width (22 px margins), a little lower. The game's text in the font Combo (Google Fonts). | accepted | user |
 | D133 | 2026-12-02 | Combo text larger (tutorial 24 px); bold via a thin outline; tutorial fit: lift (not past the logo), then a smaller egg (≥ 170 px), then smaller text (≥ 16 px), measured from the layout. | accepted | user |
 | D134 | 2026-12-02 | Tutorial text 28 px with automatic hyphenation (CSS hyphens: auto, German). | accepted | user |
+| D135 | 2026-12-02 | The game's font is Cherry Cream Soda (Google Fonts) instead of Combo; sizes scaled to look the same (tutorial 23 px, others ×0.82). | accepted | user |
