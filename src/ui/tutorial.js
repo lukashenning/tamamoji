@@ -239,8 +239,8 @@ export function buildTutorial(state, ui) {
         fit();
         text.classList.add('shown');
         setTimeout(fit, 1700); // again, once the keyboard has slid away (if it did)
-        // the hints come a moment after the text
-        hintTimer = setTimeout(() => showHints(step.hints), 2000);
+        // the hints come a while after the text (5 s)
+        hintTimer = setTimeout(() => showHints(step.hints), 5000);
       },
       turnsNight ? 2600 : keysCome ? 1750 : 300,
     );

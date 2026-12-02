@@ -140,7 +140,7 @@ Auch Lob, Schelte oder einfaches Zuhören helfen, das Tamamoji zu erziehen. **Ve
 ## tutorial.7
 > Tutorial step 7: it sleeps; tap it to wake it.
 ### de
-Es ist einfach eingeschlafen. Ein Tamamoji kann bis zu 60 Minuten Schlaf brauchen, wenn es sehr müde ist.
+Es ist eingeschlafen. Ein Tamamoji kann bis zu 60 Minuten Schlaf benötigen.
 **Tipp es an**, um es vorher zu wecken.
 ### en
 

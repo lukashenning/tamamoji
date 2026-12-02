@@ -284,7 +284,8 @@ How it looks (D127): entering it, the screen first turns blank (the creature, it
 go, night turns to day); only then does the first step show. Each step's text is below the egg,
 left-aligned, outside the layout (if it would reach under the keyboard, the egg, its signs and the
 text are lifted just enough, visually only). The text comes once the screen has settled: after the
-night has come in (sleep step) or the keyboard has slid in. The hint circles come 2 s after the text.
+night has come in (sleep step) or the keyboard has slid in. The hint circles come 5 s after the text, in gbc1
+colours (green #5f703a, blue #456889, red #b9676d), slow and gentle; the red swipe covers 200 px (D129).
 While it hatches it shows one cracking egg, picked at random. The tap that hatches it makes the
 creature at once: the text goes and the creature takes the egg's place right away. Two corrections to the user's texts: "müde" (lower case) and "zur Verfügung".
 

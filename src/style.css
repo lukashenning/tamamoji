@@ -474,13 +474,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .egg.hatching { animation: egg-wobble 0.9s ease-in-out infinite; }
 @keyframes egg-breathe { 0%, 100% { transform: scale(1); } 50% { transform: translateY(-1px) scale(1.018); } }
 @keyframes egg-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-/* hints: green = tap the egg (✓), blue = tap beside it (❓), red = swipe (✗); in the colours of the signs */
+/* hints: green = tap the egg (✓), blue = tap beside it (❓), red = swipe (✗); gbc1 colours (D129) */
 .hints { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
-.hint { position: absolute; width: 0; height: 0; transition: opacity 0.4s ease; }
+.hint { position: absolute; width: 0; height: 0; transition: opacity 0.6s ease; }
 .hint.gone { opacity: 0; }
 .hint-egg { --c: #5f703a; }
 .hint-beside { --c: #456889; }
-.hint-swipe { --c: #a3434b; }
+.hint-swipe { --c: #b9676d; }
 .hint .dot {
   position: absolute;
   left: -18px;
@@ -490,7 +490,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 50%;
   background: var(--c);
 }
-.hint-egg .dot, .hint-beside .dot { animation: hint-tap 1.7s ease-in-out infinite; }
+/* a slow, gentle tap: the dot fades in, presses down softly, a ring spreads out, it fades away */
+.hint-egg .dot, .hint-beside .dot { animation: hint-tap 2.8s ease-in-out infinite; }
 .hint-egg .dot::after, .hint-beside .dot::after {
   content: '';
   position: absolute;
@@ -498,26 +499,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 50%;
   border: 2px solid var(--c);
   opacity: 0;
-  animation: hint-ring 1.7s ease-out infinite;
+  animation: hint-ring 2.8s ease-out infinite;
 }
-.hint-swipe .dot { animation: hint-swipe 1.9s ease-in-out infinite; }
+/* the swipe: the same speed as before over a wider stretch (200 px) */
+.hint-swipe .dot { animation: hint-swipe 3.2s ease-in-out infinite; }
 @keyframes hint-tap {
-  0% { opacity: 0; transform: scale(1.3); }
-  20% { opacity: 0.85; transform: scale(1); }
-  32% { transform: scale(0.72); }
-  44% { transform: scale(1); }
-  75% { opacity: 0.85; }
+  0% { opacity: 0; transform: scale(1.15); }
+  22% { opacity: 0.8; transform: scale(1); }
+  36% { transform: scale(0.84); }
+  52% { transform: scale(1); }
+  78% { opacity: 0.8; }
   100% { opacity: 0; transform: scale(1); }
 }
 @keyframes hint-ring {
-  0%, 30% { opacity: 0; transform: scale(1); }
-  34% { opacity: 0.8; }
-  75%, 100% { opacity: 0; transform: scale(2.4); }
+  0%, 34% { opacity: 0; transform: scale(1); }
+  40% { opacity: 0.6; }
+  85%, 100% { opacity: 0; transform: scale(2); }
 }
 @keyframes hint-swipe {
-  0% { opacity: 0; transform: translateX(-70px) scale(0.9); }
-  15% { opacity: 0.85; transform: translateX(-60px) scale(1); }
-  70% { opacity: 0.85; transform: translateX(60px) scale(1); }
-  85%, 100% { opacity: 0; transform: translateX(70px) scale(0.9); }
+  0% { opacity: 0; transform: translateX(-110px) scale(0.9); }
+  12% { opacity: 0.8; transform: translateX(-100px) scale(1); }
+  78% { opacity: 0.8; transform: translateX(100px) scale(1); }
+  90%, 100% { opacity: 0; transform: translateX(110px) scale(0.9); }
 }
+
 
