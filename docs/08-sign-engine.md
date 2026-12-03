@@ -140,10 +140,11 @@ The dream emojis rising above it come out at the 1× dream pace (one per 3 real 
 9 s), also when time runs faster; then each shows the dream sign of that moment.
 Each one also plays its melody as a very quiet glockenspiel in a roomy space (a short, soft reverb:
 ~1.6 s tail, high tones damped; the notes ring ~0.5 s, so they don't blur into each other), slowed down so it lasts exactly until the
-next dream emoji appears (3 s instead of 0.5 s). While it sleeps, a small speaker button at the top
-right (below the logo) mutes / unmutes these dream sounds (it cuts off their whole audio channel at once, ringing notes and
-reverb included). The channel is open only while it sleeps and you haven't muted it: waking up cuts it
-off at once (when you wake it: the moment your finger touches the stage), falling asleep opens it again unless you muted the dreams; the choice is remembered on the device.
+next dream emoji appears (3 s instead of 0.5 s). The dream channel is open only while it sleeps: waking
+up cuts it off at once (when you wake it: the moment your finger touches the stage), ringing notes and
+reverb included. A small speaker button at the top right (below the logo), always shown (D153), turns
+all of the game's sound off and on; tapping it plays a short two-note blip (up when it turns on, down
+when it turns off); the choice is remembered on the device.
 
 ## Your side: the corner row and gestures
 
@@ -310,7 +311,7 @@ come. The lab panel (desktop testing) stays English.
 
 The creature's melodies play at 70% (`CREATURE_VOLUME`), yours as before. When the egg first appears in
 a new tutorial it greets you with five notes up a major scale (C D E F G, 0.75 s), without a sign; a
-new tutorial also turns the dream sounds on.
+new tutorial also turns the sound on.
 
 Falling asleep ends mic mode (D132). The game's text uses the font Unkempt (Google Fonts, regular and bold; D136;
 before: Combo, then Cherry Cream Soda), loaded without holding up the first paint (the system font until
@@ -326,8 +327,10 @@ Tapping the logo slides a sheet up from below (`src/ui/menu.js`), with left-alig
 **Mic-Modus** (microphone; not shown in the tutorial), **Freunde einladen** (share icon; opens the
 phone's share sheet with the game's link, e.g. for WhatsApp; phones only allow it on https, so not on
 the local network address; elsewhere the link is copied) and **Neues Tamamoji** (one of the egg
-drawings as icon, in red). The sheet is off-white like the day background, the items have no box. The
-game's drawn ✗ in grey in the top right closes it (so do a tap beside it and Escape). "Neues Tamamoji" asks in the same sheet, its height changing smoothly:
+drawings as icon, in red). The sheet is off-white like the day background, the items have no box. A
+tap beside it or Escape closes it (D153: no ✗ any more, so the sheet is shorter). At the right end of
+"Freunde einladen" is a QR code of the game's link, as tall as the item (`src/ui/qr.js`, a small QR
+maker: byte mode, error correction M; D153). "Neues Tamamoji" asks in the same sheet, its height changing smoothly:
 "Möchtest du dein Tamamoji freilassen und ein neues besorgen?" — "Ja sicher" / "Nein, doch nicht".
 
 "Ja sicher" sets the creature free (it is deleted at once) and it leaves a **farewell letter**
@@ -391,7 +394,7 @@ sich die Abfolge von Emojis ein.", step 7 "Dein Tamamoji ist eingeschlafen. …"
 D148: hints while it sleeps. While the creature sleeps (not in the tutorial), a hint shows below it in
 the tutorial's font and size (light on the night sky; a long one gets smaller, down to 16 px, so it
 ends above the screen's bottom). The first comes once the night has faded in (2.6 s); every 10 s
-another one, picked at random (never the same twice in a row), with a 1 s fade out and in. A touch that
+another one, picked at random (none comes back before 10 others have been shown, remembered on the device; D153), with a 1 s fade out and in. A touch that
 wakes it fades it out. The hints are in `assets/hints.md`: one line per hint starting with `- `, under
 `## de` / `## en` (the language set in copy.md; `**bold**` works), read by `src/ui/sleephints.js`.
 Spelling fixed in a few of the user's hints (commas, "neugeborenes", "Gesagte", "für am
@@ -412,3 +415,6 @@ browser lets it, and the next touch makes it fresh anyway. Melodies asked for wh
 are dropped instead of being saved up and sounding all at once later. Side effect (with D147's
 "playback"): music from other apps stays paused while the app is open.
 
+D153: the menu has no ✗ (shorter sheet) and a QR code of the game's link next to "Freunde einladen";
+the speaker button is always shown and mutes all sound, with a blip when tapped; sleep hints don't
+repeat within 10; new tutorial copy for all 8 steps (the user's texts; bold on the instructions).

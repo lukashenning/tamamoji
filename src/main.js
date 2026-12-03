@@ -12,7 +12,7 @@ import { buildPanel } from './ui/panel.js';
 import { buildCreature } from './ui/creature.js';
 import { buildMic } from './ui/mic.js';
 import { fillSign } from './ui/signs.js';
-import { playMelody, playNotes, playDreamMelody, dreamSoundOn, setDreamSound, setDreaming, unlockAudio, setSound, soundOn, playingNow, CREATURE_VOLUME } from './ui/sound.js';
+import { playMelody, playNotes, playDreamMelody, setDreaming, unlockAudio, setSound, soundOn, playingNow, CREATURE_VOLUME } from './ui/sound.js';
 import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile, loadTutorial, saveTutorial, clearTutorial, clearCreature } from './ui/store.js';
 import { buildTutorial, newTutorial } from './ui/tutorial.js';
 import { loadCopy, applyCopy, t } from './ui/copy.js';
@@ -400,7 +400,6 @@ function render() {
     renderSigns(s.mic ? row.slice(-1) : row); // in mic mode only the newest sign, above its head
   }
 
-  muteBtn.hidden = m.awake; // the dream mute button only while it sleeps
   sleepHints(!m.awake && !s.waking); // hints below it while it sleeps (D148)
   setDreaming(!m.awake && !s.waking); // waking cuts the dream sounds off at once; falling asleep opens them (unless muted)
 
@@ -570,7 +569,6 @@ const tutorialUI = {
   },
   night(on) {
     sleepClouds(on ? 0.3 : 0.15, on); // a few clouds, so the egg stays in sight
-    muteBtn.hidden = !on;
     if (!on) clearDreams();
   },
   dreaming: (on) => setDreaming(on),
@@ -597,7 +595,6 @@ function startTutorial(saved, beginAfter = null) {
   clearDreams();
   setDreaming(false);
   el.label.textContent = '';
-  muteBtn.hidden = true;
   slideKeyboard(false);
   sleepClouds(0.15, false);
   s.save = s.mind = null;
@@ -606,8 +603,8 @@ function startTutorial(saved, beginAfter = null) {
   const state = saved || newTutorial();
   if (!saved) {
     saveTutorial(state);
-    // a new tutorial turns the dream sounds on (it shows them in its sleep step)
-    setDreamSound(true);
+    // a new tutorial turns the sound on (it starts with "Schalte den Ton ein!")
+    setSound(true);
     drawMute();
   }
   s.tut = buildTutorial(state, tutorialUI);
@@ -680,6 +677,7 @@ const handlers = {
   toggleSound() {
     unlockAudio();
     setSound(!soundOn());
+    drawMute();
     return soundOn();
   },
   // listen: its last sign (or ❓) in its voice, or in each archetype voice one after another
@@ -778,15 +776,16 @@ async function setMic(on) {
 // leaving the app ends mic mode (the phone stops the microphone in the background anyway)
 document.addEventListener('visibilitychange', () => document.hidden && setMic(false));
 
-// ── dream sounds: mute / unmute (shown while it sleeps; remembered on this device) ──
-const muteBtn = document.getElementById('dream-mute');
+// ── sound on / off (D153): the speaker button, always shown (top right, below the logo); remembered ──
+const muteBtn = document.getElementById('sound-toggle');
 const SPEAKER = '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>';
-function drawMute() {
-  const on = dreamSoundOn();
+const SOUND_ON = [79, 84]; // a little blip up (G C) when the sound comes on …
+const SOUND_OFF = [84, 79]; // … and down just before it goes off
+function drawMute(on = soundOn()) {
   muteBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${SPEAKER}${
     on ? '<path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/>' : '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>'
   }</svg>`;
-  muteBtn.setAttribute('aria-label', t(on ? 'dreams.mute' : 'dreams.unmute'));
+  muteBtn.setAttribute('aria-label', t(on ? 'sound.mute' : 'sound.unmute'));
 }
 drawMute();
 // its own taps must not reach the stage (where a tap would wake the creature)
@@ -794,9 +793,18 @@ for (const type of ['pointerdown', 'pointerup', 'pointercancel']) muteBtn.addEve
 muteBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   unlockAudio();
-  setDreamSound(!dreamSoundOn());
-  drawMute();
+  const on = !soundOn();
+  clearTimeout(muteTimer);
+  if (on) {
+    setSound(true);
+    playNotes(SOUND_ON, PLAYER_VOICE, 0.6, 180);
+  } else {
+    playNotes(SOUND_OFF, PLAYER_VOICE, 0.6, 180);
+    muteTimer = setTimeout(() => setSound(false), 320); // after its blip
+  }
+  drawMute(on); // the icon changes at once
 });
+let muteTimer = 0;
 
 // ── start ──
 // always the newest files (see sw.js); also lets the game start without a connection. Only on the

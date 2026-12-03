@@ -18,6 +18,10 @@ let enabled = (() => {
 
 export const soundOn = () => enabled;
 
+/**
+ * All sound on or off (D153: the speaker button, always shown; remembered on this device). Off cuts
+ * every sound at once, also notes still ringing.
+ */
 export function setSound(on) {
   enabled = on;
   try {
@@ -25,9 +29,12 @@ export function setSound(on) {
   } catch {}
   if (on && ctx) keepAlive(ctx);
   else stopKeepAlive();
+  if (master) master.gain.setTargetAtTime(on ? MASTER_GAIN : 0, master.context.currentTime, 0.01);
+  updateChannel();
 }
 
 let master = null;
+const MASTER_GAIN = 1.3;
 /**
  * The melodies' way out (D113, D119): about 30% louder than they were originally, through a limiter
  * that catches the peaks, so it doesn't distort (louder melodies carry further in mic mode; ×2.2 was too loud).
@@ -42,7 +49,7 @@ function masterOut(ac) {
   limiter.attack.value = 0.002;
   limiter.release.value = 0.12;
   master = ac.createGain();
-  master.gain.value = 1.3;
+  master.gain.value = enabled ? MASTER_GAIN : 0;
   master.connect(limiter).connect(ac.destination);
   return master;
 }
@@ -315,35 +322,16 @@ export function playNotes(midis, voice = DEFAULT_VOICE, volume = CREATURE_VOLUME
 // ── dreams: a very quiet glockenspiel in a soft, roomy space ──
 export const GLOCK_VOICE = { rich: 0.08, struck: 1, metal: 0.5, length: 1, hollow: 0, glide: 0, breath: 0, wobble: 0, chorus: 0, decay: 0.55 };
 
-const DREAM_KEY = 'tamamoji.dreamSound';
-let dreamOn = (() => {
-  try {
-    return localStorage.getItem(DREAM_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-})();
-export const dreamSoundOn = () => dreamOn;
-
 let dreamOut = null; // the dream sounds' own channel: everything of the dreams (notes and reverb) runs through it
 let dreaming = false;
-const channelOpen = () => dreaming && dreamOn; // open only while it sleeps and you haven't muted the dreams
+const channelOpen = () => dreaming && enabled; // open only while it sleeps and the sound is on (D153: one switch for all sound)
 
 /** Open or cut off the dream channel at once (a 10 ms fade, no click), ringing notes and reverb too. */
 function updateChannel() {
   if (dreamOut) dreamOut.gain.setTargetAtTime(channelOpen() ? 1 : 0, dreamOut.context.currentTime, 0.01);
 }
 
-/** Your mute / unmute choice (remembered on this device; it also holds for the next sleeps). */
-export function setDreamSound(on) {
-  dreamOn = on;
-  try {
-    localStorage.setItem(DREAM_KEY, on ? 'on' : 'off');
-  } catch {}
-  updateChannel();
-}
-
-/** It fell asleep (true) or woke up (false): waking cuts the dream channel off, falling asleep opens it (unless muted). */
+/** It fell asleep (true) or woke up (false): waking cuts the dream channel off, falling asleep opens it (unless the sound is off). */
 export function setDreaming(asleep) {
   if (asleep === dreaming) return;
   dreaming = asleep;

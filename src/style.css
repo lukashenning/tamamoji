@@ -68,8 +68,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   cursor: pointer;
   z-index: 0; /* its own layering: clouds behind and in front of the creature */
 }
-/* while it sleeps: mute / unmute the dream melodies (top right, below the logo) */
-.dream-mute {
+/* sound on / off, always (D153; top right, below the logo) */
+.sound-toggle {
   position: absolute;
   top: 4px;
   right: 14px;
@@ -84,10 +84,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.dream-mute[hidden] { display: none; }
+.sound-toggle[hidden] { display: none; }
 /* a bigger invisible tap area around it, so a tap close by toggles the sound instead of waking it */
-.dream-mute::before { content: ''; position: absolute; inset: -22px; border-radius: 18px; }
-.dream-mute svg { display: block; width: 100%; height: 100%; }
+.sound-toggle::before { content: ''; position: absolute; inset: -22px; border-radius: 18px; }
+.sound-toggle svg { display: block; width: 100%; height: 100%; }
 .creature {
   /* no body: the parts (src/ui/creature.js) make up the creature. All parts share one frame and
      stack; the object stands to its right, outside the layout. */
@@ -532,21 +532,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 .sheet-backdrop.open .sheet { transform: none; }
-.sheet-close {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 52px;
-  height: 52px;
-  border: 0;
-  background: none;
-  font-size: 24px;
-  line-height: 1;
-  color: var(--dim); /* a grey ✗ */
-}
-.sheet-close .drawn-sign { width: 1.4em; height: 1.4em; margin: 0; }
 .sheet-body { overflow: hidden; transition: height 0.35s ease; }
-.sheet-view { display: flex; flex-direction: column; gap: 2px; padding-top: 40px; }
+.sheet-view { display: flex; flex-direction: column; gap: 2px; }
 .sheet-view[hidden] { display: none; }
 .sheet-item {
   display: flex;
@@ -564,6 +551,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet-item .icon { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
 .sheet-item .icon svg { width: 100%; height: 100%; }
 .sheet-item.danger { color: #a3434b; }
+/* the QR code of the game's link at the right end of "Freunde einladen", as tall as the item (D153) */
+.sheet-item:has(.qr) { position: relative; }
+.sheet-item .qr { position: absolute; top: 0; bottom: 0; right: 0; aspect-ratio: 1; color: var(--ink); }
+.sheet-item .qr svg { display: block; width: 100%; height: 100%; }
 .sheet-question { margin: 0 4px 6px; font-size: 21px; line-height: 1.25; color: var(--ink); }
 .sheet-question strong { font-weight: 700; }
 

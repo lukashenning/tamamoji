@@ -1,6 +1,6 @@
 // Hints while it sleeps (D148): below the sleeping creature (not in the tutorial) one hint from
-// assets/hints.md, in the tutorial's font and size; every 10 s another one, picked at random, with a
-// slow fade between them. A long hint gets a smaller font (down to 16 px) so it fits above the bottom.
+// assets/hints.md, in the tutorial's font and size; every 10 s another one, picked at random (none comes
+// back before 10 others have been shown, D153), with a slow fade between them. A long hint gets a smaller font (down to 16 px) so it fits above the bottom.
 
 import { language, toHTML } from './copy.js';
 
@@ -35,7 +35,13 @@ export function buildSleepHints(wrap, stage, bottom) {
   wrap.append(el);
 
   let hints = [];
-  let last = -1;
+  // the last hints shown (up to 10), which are not picked again yet; kept on the device, so this holds
+  // across closing and reopening the app too
+  const KEY = 'tamamoji.hintsShown';
+  let recent = [];
+  try {
+    recent = JSON.parse(localStorage.getItem(KEY) || '[]').filter((x) => typeof x === 'string');
+  } catch {}
   let on = false;
   let timer = 0;
   load().then((h) => {
@@ -54,9 +60,15 @@ export function buildSleepHints(wrap, stage, bottom) {
   function next() {
     clearTimeout(timer);
     if (!on || !hints.length) return;
-    let i = Math.floor(Math.random() * hints.length);
-    if (hints.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (hints.length - 1))) % hints.length;
-    last = i;
+    // remembered by their text, so adding hints to the file doesn't mix them up
+    recent = recent.filter((h) => hints.includes(h));
+    while (recent.length > Math.min(10, hints.length - 1)) recent.shift();
+    const free = hints.map((_, k) => k).filter((k) => !recent.includes(hints[k]));
+    const i = free[Math.floor(Math.random() * free.length)];
+    recent.push(hints[i]);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(recent));
+    } catch {}
     el.innerHTML = toHTML(hints[i]);
     fit();
     el.classList.add('shown');

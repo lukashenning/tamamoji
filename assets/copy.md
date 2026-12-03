@@ -51,13 +51,6 @@ Neues Tamamoji
 ### en
 New Tamamoji
 
-## menu.close
-> The ✗ in the menu's top right corner, for screen readers.
-### de
-Schließen
-### en
-Close
-
 ## share.title
 > The title of the shared link.
 ### de
@@ -98,19 +91,19 @@ Dein Tamamoji hat dir einen Abschiedsbrief geschrieben. Adieu!
 ### en
 Your Tamamoji has written you a farewell letter. Adieu!
 
-## dreams.mute
-> The speaker button while it sleeps, for screen readers (sound is on).
+## sound.mute
+> The speaker button (top right, always shown), for screen readers (sound is on).
 ### de
-Traumklänge aus
+Ton aus
 ### en
-Mute dream sounds
+Sound off
 
-## dreams.unmute
-> The speaker button while it sleeps, for screen readers (sound is off).
+## sound.unmute
+> The speaker button, for screen readers (sound is off).
 ### de
-Traumklänge an
+Ton an
 ### en
-Unmute dream sounds
+Sound on
 
 ## mic.switch
 > The switch's label in mic mode (top left of the keyboard area).
@@ -150,43 +143,45 @@ Turn the sound on!
 ## tutorial.1
 > Tutorial step 1: tap the egg.
 ### de
-Siehe da, dein neues Tamamoji! Bald schlüpft es. **Tipp das Ei an**, um ihm gut zuzureden.
+Siehe da, ein Tamamoji-Ei!
+Bald wird es schlüpfen. **Tippe das Ei an**, um es zu ermuntern.
 ### en
 
 ## tutorial.2
 > Tutorial step 2: tap beside the egg.
 ### de
-Tamamoji sind kleine Wesen, die sich von Emoji ernähren. **Tippe neben das Ei** und warte auf ein Lebenszeichen.
+Tamamoji sind kleine Wesen, die in deinem Smartphone wohnen und sich von Emoji ernähren. **Tippe neben das Ei**, um ein Lebenszeichen abzuwarten.
 ### en
 
 ## tutorial.3
 > Tutorial step 3: it says 🥚; swipe.
 ### de
-Was? Es will das Ei nicht verlassen? **Wische einmal quer über den Bildschirm**, um mit dem Tamamoji zu schimpfen.
+Huch? Es scheint sein Ei nicht verlassen zu wollen.
+**Wische über den Bildschirm**, um mit dem Tamamoji zu schimpfen.
 ### en
 
 ## tutorial.4
 > Tutorial step 4: it says 🍳; the keyboard comes in with 16 × 🐣.
 ### de
-Dein Tamamoji langweilt sich. **Füttere es** mit einem Emoji. Du bekommst regelmäßig neue.
+Dein Tamamoji langweilt sich. **Füttere es** mit einem Emoji.
 ### en
 
 ## tutorial.5
 > Tutorial step 5: it answers ⏲️; a key goes on (gestures do nothing here).
 ### de
-Mit jedem Emoji lernt das Tamamoji dazu. Wenn du es regelmäßig fütterst, wächst es und wandelt sich. Gib ihm **noch eins**!
+Mit jedem Emoji lernt das Tamamoji dazu. Wenn du es regelmäßig fütterst, wächst es. Gib ihm **noch eins**!
 ### en
 
 ## tutorial.6
 > Tutorial step 6: all three gestures.
 ### de
-Das Tamamoji prägt sich die Abfolge von Emojis ein. Auch Lob, Schelte oder einfaches Zuhören helfen, es zu erziehen. **Versuch es**!
+Dein Tamamoji lernt auch, wenn du es für Verhalten lobst, zurechtweist oder ihm einfach etwas zuhörst. **Versuch es**!
 ### en
 
 ## tutorial.7
 > Tutorial step 7: it sleeps; tap it to wake it.
 ### de
-Dein Tamamoji ist eingeschlafen. Bis es von selbst aufwacht, kann das eine Stunde dauern. **Tipp es an**, um es vorher zu wecken.
+Jetzt ist dein Tamamoji eingeschlafen. **Tipp es an**, um es zu wecken.
 ### en
 
 ## tutorial.8
