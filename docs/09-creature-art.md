@@ -5,21 +5,27 @@ Code: `src/core/look.js` (rules), `src/ui/creature.js` (drawing), `scripts/build
 
 ## Parts and levels
 
-| # | part | shown from level | driven by |
-|---|---|---|---|
-| 1 | 👀 eyes | 1 | its most used sign |
-| 2 | 🎩 hat | 1 | 2nd most used |
-| 3 | 👄 mouth | 1 | 3rd |
-| 4 | 🦵 legs | 2 | 4th |
-| 5 | 🦾 arms | 3 | 5th |
-| 6 | 🐽 nose | 4 | 6th |
-| 7 | 🎸 object | 5 | 7th (stands somewhere around it, outside its layout; see Motion) |
+| # | part | shown from level |
+|---|---|---|
+| 1 | 👀 eyes | 1 |
+| 2 | 🎩 hat | 1 |
+| 3 | 👄 mouth | 1 |
+| 4 | 🦵 legs | 2 |
+| 5 | 🦾 arms | 3 |
+| 6 | 🐽 nose | 4 |
+| 7 | 🎸 object | 5 (stands somewhere around it, outside its layout; see Motion) |
 
-There are **5 levels** (D81). The looks of all 7 parts always come from the top 7 signs, whether a
-part is shown yet or not.
+There are **5 levels** (D81).
 
-- "Most used" = in its last 500 awake outputs (D114; was 300, D99; before that 1000). The parts are re-assigned at birth and after each
-  sleep; until it has 7 top signs, its seed signs fill up.
+- **Its look is kept as one sign per part** (D149, `mind.appearance`): each part shows that sign's
+  style and colour. At birth these are its 7 seed signs. The look changes **only when complexity is
+  measured** (after a dream of 700+ signs): every sign that has entered its **top 10** since the last
+  measurement (its seed signs count as the first top 10) picks one part at random among the parts
+  shown at its level (after that measurement's level change) and gives it its style and colour. So a
+  level-2 creature with ☀️ new in its top 10 might get ☀️'s hat. Parts not shown yet keep their sign
+  until they appear. The random picks come from its seed, so replaying the history gives the same look.
+- "Top" = most used in its last 500 awake outputs (D114). Before D149 the top 7 drove the parts by rank
+  after every sleep.
 - **Level** comes from complexity (docs/08), checked at each measurement; it grows or shrinks towards
   the level its complexity calls for by **at most one level per sleep** (D97):
   level 2 from complexity 6, level 3 from 10, level 4 from 15, level 5 from 19
@@ -47,12 +53,16 @@ part is shown yet or not.
 
 ## Style and colour
 
-Every emoji has one fixed **style + colour** per part, the same for every creature: the 1,633 emojis
-are put in one fixed shuffled order; emoji number *i* gets style *i* mod *S* (*S* = how many styles
-that part has) and colour number ⌊*i* / *S*⌋ of the 64 **gbc1** colours. With 26 styles per part,
-26 × 64 = 1,664 combinations cover all emojis; with fewer styles, more emojis share a style.
-Now every part has **25 styles** (D122): 25 × 64 = 1,600 combinations, so each emoji has its own
-style + colour per part, except 33 that share one with another emoji.
+Every emoji has one fixed **style + colour** per part, the same for every creature (D149): the 1,633
+emojis are taken in their keyboard order (grouped by category); emoji number *i* gets style
+*i* mod *S* (*S* = how many styles that part has, now 25) and colour *i* mod 64 of the 64 **gbc1**
+colours, both through a fixed shuffle per part (so a sign's eyes and hat get different styles). So
+neighbouring emojis, which are in the same category, always differ: every category has every style
+about equally often (each of the 22 subgroups with at least 25 emojis has all 25), and 25 × 64 = 1,600
+combinations give each emoji its own style + colour per part, except 33 that share one with another
+emoji. (Before D149 the emojis were in a hash-shuffled order with style *i* mod *S* and colour
+⌊*i* / *S*⌋: spread at random, so some styles were rare in some categories, e.g. no activity emoji
+had eyes style 4.)
 
 ## Variants, moves, poses
 

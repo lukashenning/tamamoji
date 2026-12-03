@@ -153,7 +153,7 @@ export function buildPanel(root, h) {
     // ── why: its last move and its expectation now ──
     const why = s.why;
     const ex = m.expect();
-    const sp = m.surpriseChance();
+    const sp = m.surpriseChance(undefined, undefined, m.levelFactor(p.levelRepeatSurprise));
     const ev = m.lastEval;
     const ctx = m.context();
     const levelRows = ex.levels
@@ -177,7 +177,7 @@ export function buildPanel(root, h) {
       <h4>votes for what follows ${ctx.join('') || '<span class="dim">(nothing yet)</span>'} <span class="dim">(link weights; a level's vote = level weight × log2(1 + weight))</span></h4>
       <table class="rules">${levelRows || '<tr><td class="dim">no context yet</td></tr>'}</table>
       <div>expects: ${ex.probs.slice(0, 6).map(([t, q]) => `${t} ${pct(q)}`).join(' · ') || '<span class="dim">nothing (uses its seed or a surprise)</span>'}</div>
-      <div>surprise <b>${pct(sp.total)}</b> = base ${pct(sp.base)} + repetition ${pct(sp.repetition)}${sp.rep.k ? ` <span class="dim">(${sp.rep.m} signs repeat a ${sp.rep.k}-sign pattern)</span>` : ''} + waiting ${pct(sp.waiting)}${m.waitStreak ? ` <span class="dim">(your ☐ ×${m.waitStreak})</span>` : ''} · its ☐ ${pct(wc)}</div>
+      <div>surprise <b>${pct(sp.total)}</b> = base ${pct(sp.base)} + repetition ${pct(sp.repetition)}${sp.rep.steps ? ` <span class="dim">(${sp.rep.m} signs repeat a ${sp.rep.k}-sign pattern)</span>` : ''} + waiting ${pct(sp.waiting)}${m.waitStreak ? ` <span class="dim">(your ☐ ×${m.waitStreak})</span>` : ''} · its ☐ ${pct(wc)}</div>
     </section>`);
 
     // ── association memory ──
@@ -211,9 +211,12 @@ export function buildPanel(root, h) {
     const lvl = m.shownLevel();
     const shown = partsShown(lvl);
     const styles = (part) => s.styleCount?.(part) || 1; // how many styles the art has for that part
-    const partRows = m.seats
+    const usesOf = new Map(ranked.map((r) => [r.tok, r.uses]));
+    const partRows = m
+      .look()
       .map((x, i) => {
-        const l = lookOf(x.tok, styles(x.seat));
+        x.uses = usesOf.get(x.tok) || 0;
+        const l = lookOf(x.tok, styles(x.seat), x.seat);
         const off = i >= shown ? ' class="dim"' : '';
         return `<tr${off}><td>${i + 1}. ${PART_EMOJI[i]} ${x.seat}</td><td>${x.tok} · style ${l.style + 1}/${styles(x.seat)} · <span class="swatch" style="background:${l.color}"></span> gbc1 #${l.colorIndex + 1}${inkColor(l.color) !== l.color ? ` <span class="dim">(drawn darker</span> <span class="swatch" style="background:${inkColor(l.color)}"></span><span class="dim">)</span>` : ''} · used ${x.uses}× · variant ${m.pose[i]}${i >= shown ? ' · from level ' + (i - 1) : ''}</td></tr>`;
       })
@@ -228,7 +231,7 @@ export function buildPanel(root, h) {
       <div><b>level ${lvl}</b> <span class="dim">(${p.levelOverride ? 'set in the panel; auto would be ' + m.level : 'auto'} · ${auto} · levels 2–5 from complexity ${p.levelAt.join(' / ')})</span></div>
       <div>pose now: <b>${moveText(m.pose)}</b>${lastC && m.moves.has(lastC) ? ` <span class="dim">· move of its sign ${lastC}: ${moveText(m.moves.get(lastC))} · ${m.moves.size} signs have moves</span>` : ''}</div>
       <div>top signs (its last ${p.outputWindow} outputs, ${m.outputs.length} so far): ${top || '–'}</div>
-      <h4>parts <span class="dim">(1st sign → eyes, 2nd → hat, …; updated at birth and after each sleep; dim = not shown at this level)</span></h4>
+      <h4>parts <span class="dim">(each part's sign: its seed signs at birth; when complexity is measured, every sign new in its top 10 restyles a random shown part; dim = not shown at this level)</span></h4>
       <table class="rules">${partRows}</table>
       <div class="dim">voice: ${voiceText(voiceFor(m.seats))}</div>
       ${lastC ? `<div class="dim">melody of its last sign ${lastC}: ${melodyText(lastC)} (${KEY_NAMES[keyOf(lastC)]} major)</div>` : ''}

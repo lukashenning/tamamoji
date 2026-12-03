@@ -29,15 +29,19 @@ export const DEFAULT_PARAMS = {
 
   // surprise: a random emoji from this hour's keyboard set
   surpriseBase: 0.1, // always at least this
-  repeatSurprise: 0.3, // × repetition pressure (max over k of m / k²): one sign twice +30%, abab +15%
+  // awake (D149): each repeated sign beyond a pattern's first two adds this share of what is left, once a
+  // pattern of 1–4 signs has repeated in full: AAA +50%, AAAA / ABAB +75%, ABABA +88% (level 1)
+  repeatSurprise: 0.5,
   waitSurpriseFrom: 4, // your ☐ in a row from which waiting makes it playful
   waitSurprise: 0.05, // … + this per further ☐
   waitSurpriseMax: 0.4,
-  surpriseMax: 0.7,
+  surpriseMax: 0.9,
+  dreamRepeatSurprise: 0.3, // dreams keep the earlier rule: × max over k of m / k² (one sign twice +30%, abab +15%)
+  dreamSurpriseMax: 0.7,
   seedWhenClueless: 0.7, // no expectation at all: one of its familiar (seat) signs (else a surprise)
   crossAssociation: 0.1, // awake: chance that it says what would follow the sign it picked, instead of that sign (D92)
   // with rising level (D112): these traits are ×1 at level 1 and rise in equal steps to ×this at level 5
-  levelRepeatSurprise: 2, // surprise when repetitive: 0.3 → 0.6
+  levelRepeatSurprise: 1.5, // surprise when repetitive: 0.5 → 0.75 (D149)
   levelCross: 2, // cross-association: 10% → 20%
   levelWait: 1.5, // its ☐ (5–25%) → 7.5–37.5%
 

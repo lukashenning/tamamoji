@@ -387,7 +387,7 @@ function render() {
   const m = s.mind;
   const now = s.clock.now();
   el.creature.classList.toggle('asleep', !m.awake);
-  look.render({ seats: m.seats, pose: m.pose, level: m.shownLevel(), spot: m.objectSpot });
+  look.render({ seats: m.look(), pose: m.pose, level: m.shownLevel(), spot: m.objectSpot });
 
   if (!m.awake && m.sleep) {
     el.label.textContent = ''; // the clouds show it's sleeping
@@ -728,7 +728,7 @@ function release() {
   const m = s.mind;
   const level = m.shownLevel();
   const look = {
-    seats: m.seats.slice(),
+    seats: m.look(),
     level,
     pose: randomMove(Math.random),
     spot: m.objectSpot,

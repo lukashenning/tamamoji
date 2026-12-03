@@ -1,10 +1,11 @@
-// The creature's look (D77): it is made of up to 7 parts, one per top sign, shown by level.
+// The creature's look (D77, D149): it is made of up to 7 parts, each with the style and colour of one sign.
 //
-//  - Parts, in rank order: the most used sign drives the eyes, the 2nd the hat, … the 7th the object.
+//  - Its look is kept as one sign per part (mind.appearance): its seed signs at birth; each time
+//    complexity is measured, every sign new in its top 10 gives a random shown part its style.
 //  - Level 1–5 from complexity: level L shows the first L + 2 parts (level 1: eyes, hat, mouth;
-//    then legs, arms, nose, object). The parts' looks always come from all 7 top signs.
-//  - Each sign maps to one style + colour (the same for every creature): signs are spread evenly over
-//    the styles a part has, and the 64 gbc1 colours fill up the rest.
+//    then legs, arms, nose, object).
+//  - Each sign maps to one style + colour per part (the same for every creature), spread over the whole
+//    emoji list: neighbouring emojis (the same category) get different styles and colours (D149).
 //  - Each style has up to 6 variants; variant 1 is the default. Fixed variants: eyes 2 = closed (asleep),
 //    mouth 2 = ✓, mouth 3 = ✗, arms 2 = ? .
 //  - A move = 7 digits 1–6, one variant per part. Every sign it says has its own move (random when it
@@ -14,7 +15,7 @@
 //    or its), 2111111 while asleep, all 1 after waking.
 
 import { ALL } from './emojiIndex.js';
-import { hashString } from './rng.js';
+import { hashString, mulberry32 } from './rng.js';
 import { YES, NO, ASK } from './tokens.js';
 import { GBC1 } from './palettes.js';
 
@@ -40,22 +41,40 @@ export function levelFor(complexity, at) {
 /** How many parts a level shows. */
 export const partsShown = (level) => Math.min(PARTS.length, Math.min(level, MAX_LEVEL) + 2);
 
-// every sign's place in one fixed shuffled order (the same for every creature)
-const ORDER = new Map(
-  [...ALL]
-    .sort((a, b) => hashString('look:' + a) - hashString('look:' + b) || (a < b ? -1 : 1))
-    .map((tok, i) => [tok, i]),
-);
+// every sign's place in the emoji list (grouped by category, as on a keyboard)
+const INDEX = new Map(ALL.map((tok, i) => [tok, i]));
+
+// per part a fixed shuffle of its styles and of the colours (the same for every creature)
+const SHUFFLES = new Map();
+function shufflesFor(part, n) {
+  const key = `${part}|${n}`;
+  if (!SHUFFLES.has(key)) {
+    const rng = mulberry32(hashString('look:' + key));
+    const shuffle = (k) => {
+      const a = [...Array(k).keys()];
+      for (let i = k - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    SHUFFLES.set(key, [shuffle(n), shuffle(GBC1.length)]);
+  }
+  return SHUFFLES.get(key);
+}
 
 /**
- * A sign's style and colour for a part that has `styles` styles: signs are spread evenly over the
- * styles, the colours fill up the rest. Signs outside the list get a place from their hash.
+ * A sign's style and colour for a part that has `styles` styles (D149). Going through the emoji list
+ * in order, the styles and the colours each come round in turn (shuffled per part), so every category
+ * has every style about equally often, and with 25 styles and 64 colours no two of 1600 neighbouring
+ * signs look the same. Signs outside the list get a place from their hash.
  */
-export function lookOf(tok, styles) {
-  const i = ORDER.get(tok) ?? hashString('look:' + tok) % Math.max(ALL.length, 1);
+export function lookOf(tok, styles, part = PARTS[0]) {
+  const i = INDEX.get(tok) ?? hashString('look:' + tok);
   const n = Math.max(1, styles);
-  const colorIndex = Math.floor(i / n) % GBC1.length;
-  return { style: i % n, colorIndex, color: GBC1[colorIndex] };
+  const [styleOrder, colorOrder] = shufflesFor(part, n);
+  const colorIndex = colorOrder[i % GBC1.length];
+  return { style: styleOrder[i % n], colorIndex, color: GBC1[colorIndex] };
 }
 
 /** A random move: 7 digits 1–6. */

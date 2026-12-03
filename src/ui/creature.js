@@ -76,7 +76,7 @@ export function buildCreature(root) {
       const visible = i < shown && !!seat && !!art?.parts[part]?.styles.length;
       l.wrap.hidden = !visible;
       if (!visible) return;
-      const { style, color: gbc } = lookOf(seat.tok, styleCount(part));
+      const { style, color: gbc } = lookOf(seat.tok, styleCount(part), part);
       const color = inkColor(gbc); // too light colours are darkened for the thin lines
       const variant = hasVariant(part, style, pose[i]) ? pose[i] : 1;
       if (part === 'object') cut = art.parts.object.styles[style].fills?.[variant] || null;

@@ -62,13 +62,18 @@ For the current context, each level votes for the signs that followed that conte
 3. **☐ (wait)**: 5% base, rising to 25% when its top two expectations are within 5 points.
 4. **Surprise**: a random emoji from this hour's keyboard set (16 emojis; unused ones first). Chance:
    - always at least **10%**,
-   - **+ repetition**: for a pattern of length k (1–4) repeating at the end of the real signs
-     (☐ ✓ ✗ ignored), m = how many signs at the end repeat the sign k places earlier.
-     Pressure = max over k of m / k² (more repeats → more, shorter patterns → more), × 0.3.
-     Examples: `a a` +30%, `a a a` +60%, `a b a` +8%, `a b a b` +15%, `a b a b a b` +30%,
-     `a b c a b c` +10%, `abcd abcd abcd` +15% (total capped at 70%).
+   - **+ repetition** (D149): for a pattern of length k (1–4) repeating at the end of the real signs
+     (☐ ✓ ✗ ignored), m = how many signs at the end repeat the sign k places earlier. Once the pattern
+     has repeated in full (m ≥ k), each sign of the repeating run beyond its first two is a step
+     (steps = m + k − 2), and each step adds `repeatSurprise` (50% at level 1) of what is left:
+     1 − 0.5^steps. Totals at level 1 (with the 10% base): `a a` 10%, `a b a` 10%, `a a a` 60%,
+     `a a a a` 85%, `a b a b` 85%, `a b a b a` and longer 90% (the cap). With its level the 50% rises
+     in equal steps to 75% at level 5 (`levelRepeatSurprise` 1.5): `a a a` 66 / 73 / 79 / 85% at
+     levels 2–5, `a b a b` 90% from level 2.
+     Dreams keep the earlier rule (pressure = max over k of m / k², × 0.3, capped at 70%), so dreams
+     and complexity are as before.
    - **+ waiting**: from your 4th ☐ in a row, +5% per further ☐ (max +40%), so it gets playful,
-   - at most 70% in total.
+   - at most 90% in total (D149; was 70%).
 5. **Otherwise its expectation**, but in **10%** of cases **cross-associated** (D92, slider): it
    pretends the sign it picked had just been said and says what it would expect to follow that
    instead (the user's idea; in simulation roughly neutral for complexity, a little more variety); with no expectation at all (e.g. after a sign it has never seen
@@ -188,11 +193,13 @@ the history like everything else. Not used for anything else yet.
 
 - Its signs are ranked by how often it used them in its **last 500 outputs** (awake real signs,
   minus taken-back ones; ties → the more recently used).
-- The top 7 drive the **parts by rank** (D77): 1st → eyes, 2nd → hat, 3rd → mouth, 4th → legs,
-  5th → arms, 6th → nose, 7th → object. Its level (from complexity) decides how many are shown.
-  Each sign has its own **move** (which variant each part shows when it says that sign). Recomputed
-  at birth and after each sleep. Details: **docs/09-creature-art.md**.
-- **Voice**: a blend of the 7 part signs' synth settings, weighted by their usage.
+- **Its look** (D149) is kept as one sign per part (eyes, hat, mouth, legs, arms, nose, object), its seed
+  signs at birth. It changes only when complexity is measured: every sign new in its top 10 since the
+  last measurement restyles one random part shown at its level. Its level decides how many parts are
+  shown. Each sign has its own **move** (which variant each part shows when it says that sign).
+  Details: **docs/09-creature-art.md**.
+- Its top 7 (recomputed at birth and after each sleep) are its familiar signs and give its **voice**:
+  a blend of their synth settings, weighted by their usage (unchanged by D149).
 
 ## Not in this engine
 
@@ -390,4 +397,18 @@ wakes it fades it out. The hints are in `assets/hints.md`: one line per hint sta
 Spelling fixed in a few of the user's hints (commas, "neugeborenes", "Gesagte", "für am
 wahrscheinlichsten", "beieinander", „…“ quotes). Tutorial step 6 now starts with "Das Tamamoji prägt
 sich die Abfolge von Emojis ein."
+
+D149: the look is kept as one sign per part and changes only when complexity is measured (each sign new
+in its top 10 restyles a random shown part); a stronger reaction to repetition (`a b a b` 85% surprise
+at level 1, rising with the level; dreams keep the old rule); styles and colours spread evenly over the
+emoji list (neighbours always differ). See Surprise above, "Top 7 → parts" and docs/09.
+
+D150: sound without delay. While the page is open, the audio plays a constant tone too quiet and too low
+to hear (25 Hz at −70 dB), so the phone's audio never goes idle and melodies sound at once. The audio
+starts as soon as the page opens if the browser allows it (most only after the first touch: no web page
+can make sound before that). While the page is hidden (other app or tab, phone locked) the audio is
+suspended, so nothing sounds; closing the tab or app ends it. Back on screen it resumes at once if the
+browser lets it, and the next touch makes it fresh anyway. Melodies asked for while the audio can't play
+are dropped instead of being saved up and sounding all at once later. Side effect (with D147's
+"playback"): music from other apps stays paused while the app is open.
 

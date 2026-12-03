@@ -6,7 +6,7 @@ import { YES, NO, ASK, SLEEP, WAKE, BIRTH, ENERGY, LEGACY, isElemental } from '.
 import { measureComplexity } from './complexity.js';
 import { rngFor, sample, pick, hashString } from './rng.js';
 import { makeCharacter, ALL } from './emojiIndex.js';
-import { PARTS, DEFAULT_POSE, SLEEP_POSE, SPECIAL_POSE, MAX_LEVEL, OBJECT_SPOTS, levelFor, randomMove, mutateMove } from './look.js';
+import { PARTS, DEFAULT_POSE, SLEEP_POSE, SPECIAL_POSE, MAX_LEVEL, OBJECT_SPOTS, levelFor, partsShown, randomMove, mutateMove } from './look.js';
 import { hourlySet } from './keyboard.js';
 import { Assoc, strength } from './assoc.js';
 
@@ -50,7 +50,11 @@ export class Mind {
     this.lastEffect = null; // what the last ✓ / ✗ did (for the panel)
 
     // top signs → parts (look) and voice (D77)
-    this.seats = []; // [{ seat: part name, tok, uses }], in rank order: eyes, hat, mouth, legs, arms, nose, object
+    this.seats = []; // [{ seat: part name, tok, uses }], in rank order (its familiar signs and its voice)
+    // its look (D149): one sign per part (eyes, hat, mouth, legs, arms, nose, object) that gives the part its
+    // style and colour; set at birth, changed only when complexity is measured (see changeLook)
+    this.appearance = [];
+    this.lookTop = []; // its top 10 signs when the look last changed
     this.moves = new Map(); // sign -> its move (7 digits 1–6)
     this.pose = DEFAULT_POSE.slice(); // the variants shown now
     this.awaiting = null; // its last real sign, waiting for your answer (which changes that sign's move)
@@ -94,6 +98,8 @@ export class Mind {
   born(e) {
     this.character = e.m ? e.m.split(' ') : makeCharacter(rngFor(this.seed, 'character'), this.p.characterSize);
     this.updateSeats();
+    this.appearance = this.seats.map((s) => s.tok); // born with the look of its seed signs
+    this.lookTop = this.character.slice();
     this.awake = true;
     this.turn = 'C';
     this.lastActivity = e.t;
@@ -287,26 +293,39 @@ export class Mind {
     return { levels, votes, probs };
   }
 
-  /** Repetition pressure of the real signs: max over pattern length k (1–4) of m / k². */
+  /**
+   * How repetitive the last real signs are: for each pattern length k (1–4), m = how many signs at the
+   * end repeat the sign k before them. Awake (D149): `steps` = the signs of the longest repeating run
+   * beyond its first two, once the pattern has repeated in full (m ≥ k): AA 0, AAA 1, AAAA 2,
+   * ABAB 2, ABABA 3, ABCABC 4; ABA 0. Dreams keep the earlier rule: `pressure` = max of m / k².
+   */
   repetition(toks) {
     const w = toks.slice(-16);
-    let best = { pressure: 0, k: 0, m: 0 };
+    let best = { pressure: 0, k: 0, m: 0, steps: 0 };
     for (let k = 1; k <= 4; k++) {
       let m = 0;
       for (let i = w.length - 1; i - k >= 0 && w[i] === w[i - k]; i--) m++;
       const pressure = m / (k * k);
-      if (pressure > best.pressure) best = { pressure, k, m };
+      const steps = m >= k ? m + k - 2 : 0;
+      if (steps > best.steps || (steps === best.steps && m > best.m)) best = { ...best, k, m, steps };
+      if (pressure > best.pressure) best.pressure = pressure;
     }
     return best;
   }
 
-  /** Surprise chance: base + repetition + waiting, capped. */
-  surpriseChance(toks = this.seq.map((x) => x.tok), waitStreak = this.waitStreak, levelFactor = 1) {
+  /**
+   * Surprise chance: base + repetition + waiting, capped. Awake, each repeated step beyond the first
+   * two signs adds repeatSurprise (× its level factor) of what is left: 1 − (1 − r)^steps (D149).
+   * Dreams (`dream`) keep the earlier, gentler rule, so dreams and complexity stay as they were.
+   */
+  surpriseChance(toks = this.seq.map((x) => x.tok), waitStreak = this.waitStreak, levelFactor = 1, dream = false) {
     const p = this.p;
     const rep = this.repetition(toks);
-    const repetition = p.repeatSurprise * levelFactor * rep.pressure;
+    const r = Math.min(1, p.repeatSurprise * levelFactor);
+    const repetition = dream ? p.dreamRepeatSurprise * rep.pressure : 1 - (1 - r) ** rep.steps;
     const waiting = waitStreak >= p.waitSurpriseFrom ? Math.min(p.waitSurpriseMax, p.waitSurprise * (waitStreak - p.waitSurpriseFrom + 1)) : 0;
-    return { total: Math.min(p.surpriseMax, p.surpriseBase + repetition + waiting), base: p.surpriseBase, repetition, waiting, rep };
+    const max = dream ? p.dreamSurpriseMax : p.surpriseMax;
+    return { total: Math.min(max, p.surpriseBase + repetition + waiting), base: p.surpriseBase, repetition, waiting, rep };
   }
 
   /** Chance of its ☐: base, rising when its top two expectations are close. */
@@ -446,7 +465,7 @@ export class Mind {
     for (let i = 0; i < count; i++) {
       const ex = this.expect(this.context(toks));
       let tok;
-      if (rng() < this.surpriseChance(toks, 0).total) tok = surprise(i);
+      if (rng() < this.surpriseChance(toks, 0, 1, true).total) tok = surprise(i);
       else if (ex.probs.length) tok = sample(ex.probs, rng);
       else tok = this.seats.length ? this.familiar(rng) : this.paletteEmoji(rng, t0 + i * interval);
       out.push(tok);
@@ -535,10 +554,11 @@ export class Mind {
         // it grows or shrinks towards the level its complexity calls for, but one level per sleep at most
         this.level += Math.sign(levelFor(c.value, this.p.levelAt) - this.level);
         if (this.complexityLog.length > 100) this.complexityLog.shift();
+        this.changeLook(t);
       }
       this.stats.dreamLearned = n;
       this.energy = this.energyAt(t);
-      this.updateSeats(); // its look changes (if at all) while it sleeps
+      this.updateSeats(); // its familiar signs and its voice follow its top signs
     }
     this.sleep = null;
     this.awake = true;
@@ -574,6 +594,26 @@ export class Mind {
       if (!toks.includes(c)) toks.push(c);
     }
     this.seats = toks.map((tok, i) => ({ seat: PARTS[i], tok, uses: uses.get(tok) || 0 }));
+  }
+
+  /**
+   * Its look changes (D149) only when complexity is measured: each sign that has entered its top 10
+   * since the last time gives one part, picked at random among the parts shown at its level, that
+   * sign's style and colour. Random, but from the seed: replaying the history gives the same look.
+   */
+  changeLook(t) {
+    const top = this.topSigns()
+      .slice(0, 10)
+      .map((r) => r.tok);
+    const rng = rngFor(this.seed, 'look', t);
+    const shown = partsShown(this.level);
+    for (const tok of top) if (!this.lookTop.includes(tok)) this.appearance[Math.floor(rng() * shown)] = tok;
+    this.lookTop = top;
+  }
+
+  /** Its look as parts with their signs: [{ seat: part name, tok }]. */
+  look() {
+    return PARTS.map((seat, i) => ({ seat, tok: this.appearance[i] }));
   }
 
   /**

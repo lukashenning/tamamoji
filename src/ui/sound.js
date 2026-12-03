@@ -23,6 +23,8 @@ export function setSound(on) {
   try {
     localStorage.setItem(KEY, on ? 'on' : 'off');
   } catch {}
+  if (on && ctx) keepAlive(ctx);
+  else stopKeepAlive();
 }
 
 let master = null;
@@ -71,14 +73,49 @@ function audio() {
     if (!AC) return null;
     playbackSession();
     ctx = new AC();
+    keepAlive(ctx);
   }
-  if (ctx.state !== 'running') ctx.resume(); // 'suspended', or 'interrupted' on iPhone
+  // 'suspended', or 'interrupted' on iPhone; never while the page is hidden (no sound then)
+  if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
   return ctx;
 }
 
+/**
+ * The keep-alive tone (D150): while the page is open, the audio plays a constant tone far too quiet and
+ * too low to hear (25 Hz at −70 dB), so the phone's audio never goes idle: a melody then sounds at once
+ * instead of late. It stops with the audio when the page is hidden or closed.
+ */
+let keep = null;
+function keepAlive(ac) {
+  if (keep || !enabled) return;
+  const o = ac.createOscillator();
+  o.frequency.value = 25;
+  const g = ac.createGain();
+  g.gain.value = 0.0003;
+  o.connect(g).connect(ac.destination);
+  o.start();
+  keep = o;
+}
+function stopKeepAlive() {
+  try {
+    keep?.stop();
+  } catch {}
+  keep = null;
+}
+
+/**
+ * Can a melody play now? Only while the audio is really running (or right after a touch, which starts
+ * it): melodies asked for while it can't play are dropped, not saved up to all sound at once later.
+ */
+let lastTouch = -Infinity;
+const playable = (ac) => !document.hidden && (ac.state === 'running' || performance.now() - lastTouch < 1500);
+
 /** Call from a click handler once, so later melodies (e.g. the creature's) are allowed to play. */
 let unlocked = false;
+let stale = false; // resumed without a touch after the page was hidden: made fresh at the next touch
 export function unlockAudio() {
+  lastTouch = performance.now();
+  if (stale) resetAudio(); // a touch starts a fresh one, which is sure to sound
   const ac = audio();
   if (!ac || unlocked) return;
   // iPhone: sound only starts after the audio is switched on inside a touch; playing a tiny silent
@@ -102,6 +139,8 @@ function resetAudio() {
     } catch {}
   }
   ctx = null;
+  keep = null;
+  stale = false;
   noise = null;
   master = null;
   bus = null;
@@ -109,20 +148,25 @@ function resetAudio() {
   unlocked = false;
 }
 
-// switch the audio on at the very first touch, anywhere (not only when a sign is sent); when the app
-// comes back to the screen, start the audio fresh (switched on again at the next touch)
+// The audio starts as soon as the page opens if the browser allows it, otherwise at the very first touch
+// (browsers only let a page make sound after a touch); from then on the keep-alive tone keeps it ready.
+// While the page is hidden (other app or tab, phone locked) the audio is stopped: no sound at all.
+// Back on screen it carries on at once if the browser lets it; the next touch makes it fresh anyway (on
+// iPhone, audio back from the background sometimes stays silent although it says it is running).
 if (typeof window !== 'undefined') {
   for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(type, unlockAudio, { capture: true, passive: true });
-  let wasHidden = false;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) wasHidden = true;
-    else if (wasHidden) {
-      wasHidden = false;
-      resetAudio();
-    }
-  });
+  const pause = () => ctx?.suspend().catch(() => {});
+  const back = () => {
+    if (!ctx) return;
+    ctx.resume().catch(() => {});
+    stale = true;
+    unlocked = false;
+  };
+  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : back()));
+  window.addEventListener('pagehide', pause);
   // reopened from the browser's back-forward memory (iPhone keeps closed tabs like that)
-  window.addEventListener('pageshow', (e) => e.persisted && resetAudio());
+  window.addEventListener('pageshow', (e) => e.persisted && back());
+  if (enabled && !document.hidden) audio(); // try at once (most browsers wait for the first touch)
 }
 
 function noiseBuffer(ac) {
@@ -240,7 +284,7 @@ function playNote(ac, out, freq, t, step, v, volume) {
 export function playMelody(tok, voice = DEFAULT_VOICE, volume = 1, octave = 0, { durationMs = MELODY_MS, reverb = false } = {}) {
   if (!enabled) return;
   const ac = audio();
-  if (!ac) return;
+  if (!ac || !playable(ac)) return;
   const step = durationMs / MELODY_STEPS / 1000;
   const t0 = ac.currentTime + 0.02;
   const out = reverb ? reverbBus(ac) : masterOut(ac);
@@ -261,7 +305,7 @@ export const CREATURE_VOLUME = 0.7;
 export function playNotes(midis, voice = DEFAULT_VOICE, volume = CREATURE_VOLUME, durationMs = 750) {
   if (!enabled) return;
   const ac = audio();
-  if (!ac) return;
+  if (!ac || !playable(ac)) return;
   const step = durationMs / midis.length / 1000;
   const t0 = ac.currentTime + 0.02;
   busyUntil = Math.max(busyUntil, performance.now() + 20 + durationMs + 450);

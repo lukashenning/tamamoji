@@ -187,22 +187,29 @@ const top = (m) => m.expect().probs[0]?.[0] ?? null;
   check('its ☐: 5% base, up to 25% when unsure, 0 while you wait', base === 0.05 && close > 0.2 && close < 0.25 && Math.abs(tie - 0.25) < 1e-9 && waiting === 0, `${pct(base)} · close ${pct(close)} · tie ${pct(tie)} · after your ☐ ${pct(waiting)}`);
 }
 
-// 8. surprise: at least 10%, more with repetition (short patterns more), more when you keep waiting
+// 8. surprise: at least 10%, more with repetition once a pattern has repeated in full (D149), more when you keep waiting
 {
   const { m } = fresh();
-  const s = (toks, w = 0) => m.surpriseChance(toks, w).total;
+  const s = (toks, w = 0, f = 1) => m.surpriseChance(toks, w, f).total;
+  const near = (x, y) => Math.abs(x - y) < 1e-9;
   const cases = [
     ['🍎🍐🍋', [...'🍎🍐🍋'.match(/./gu)]],
     ['a b a', ['🍎', '🍐', '🍎']],
+    ['a a', ['🍎', '🍎']],
+    ['a a a', ['🍎', '🍎', '🍎']],
+    ['ab ab', ['🍎', '🍐', '🍎', '🍐']],
+    ['a a a a', ['🍎', '🍎', '🍎', '🍎']],
     ['ab ab ab ab', ['🍎', '🍐', '🍎', '🍐', '🍎', '🍐', '🍎', '🍐']],
     ['abc abc', ['🍎', '🍐', '🍋', '🍎', '🍐', '🍋']],
-    ['abcd ×3', ['🍎', '🍐', '🍋', '🍇', '🍎', '🍐', '🍋', '🍇', '🍎', '🍐', '🍋', '🍇']],
-    ['a a a a', ['🍎', '🍎', '🍎', '🍎']],
   ].map(([label, toks]) => [label, s(toks)]);
   const v = Object.fromEntries(cases);
+  const lvl5 = s(['🍎', '🍎', '🍎'], 0, P.levelRepeatSurprise);
   const waits = [3, 4, 6, 20].map((w) => s(['🍎', '🍐', '🍋'], w));
-  const ok = v['🍎🍐🍋'] === 0.1 && v['ab ab ab ab'] > v['abcd ×3'] && v['abcd ×3'] > v['abc abc'] && v['a a a a'] > v['ab ab ab ab'] && v['a b a'] > 0.1 && waits[0] === 0.1 && waits[1] > 0.1 && waits[2] > waits[1] && waits[3] <= P.surpriseMax;
-  check('surprise: 10% base, repetition (short patterns more), waiting', ok, cases.map(([l, x]) => `${l} ${pct(x)}`).join(' · ') + ` · your ☐ ×3/4/6/20: ${waits.map(pct).join(' / ')}`);
+  const ok =
+    near(v['🍎🍐🍋'], 0.1) && near(v['a b a'], 0.1) && near(v['a a'], 0.1) && near(v['a a a'], 0.6) && near(v['ab ab'], 0.85) && near(v['a a a a'], 0.85) &&
+    near(v['ab ab ab ab'], P.surpriseMax) && near(v['abc abc'], P.surpriseMax) && lvl5 > v['a a a'] &&
+    near(waits[0], 0.1) && waits[1] > 0.1 && waits[2] > waits[1] && waits[3] <= P.surpriseMax;
+  check('surprise: 10% base, repetition once a pattern repeats (ab ab 85%), stronger at level 5, waiting', ok, cases.map(([l, x]) => `${l} ${pct(x)}`).join(' · ') + ` · a a a at level 5 ${pct(lvl5)} · your ☐ ×3/4/6/20: ${waits.map(pct).join(' / ')}`);
 }
 
 // 9. surprises come from the current hourly keyboard set
@@ -355,7 +362,7 @@ const top = (m) => m.expect().probs[0]?.[0] ?? null;
     }
   }
   const again = Mind.replay({ seed: 21, history: f.history }, P);
-  const same = JSON.stringify([...again.assoc.table].map(([k, v]) => [k, [...v]])) === JSON.stringify([...f.m.assoc.table].map(([k, v]) => [k, [...v]])) && again.seq.length === f.m.seq.length && JSON.stringify(again.seats) === JSON.stringify(f.m.seats);
+  const same = JSON.stringify([...again.assoc.table].map(([k, v]) => [k, [...v]])) === JSON.stringify([...f.m.assoc.table].map(([k, v]) => [k, [...v]])) && again.seq.length === f.m.seq.length && JSON.stringify(again.seats) === JSON.stringify(f.m.seats) && JSON.stringify(again.appearance) === JSON.stringify(f.m.appearance);
   check('replay rebuilds the same mind', same, `${f.history.length} entries · ${f.m.seq.length} real signs · ${f.m.takenBack.size} taken back`);
 }
 
