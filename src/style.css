@@ -88,6 +88,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* a bigger invisible tap area around it, so a tap close by toggles the sound instead of waking it */
 .sound-toggle::before { content: ''; position: absolute; inset: -22px; border-radius: 18px; }
 .sound-toggle svg { display: block; width: 100%; height: 100%; }
+/* "Ton einschalten" left of it when the game is opened again with the sound off (D154); fades after 10 s */
+.sound-hint {
+  position: absolute;
+  top: 4px;
+  right: 50px;
+  z-index: 5;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: 17px/36px var(--font);
+  color: var(--dim);
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sound-hint[hidden] { display: none; }
+.sound-hint.shown { opacity: 1; transition-duration: 0.4s; }
 .creature {
   /* no body: the parts (src/ui/creature.js) make up the creature. All parts share one frame and
      stack; the object stands to its right, outside the layout. */
@@ -438,7 +458,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: opacity 0.35s ease;
 }
 .tut-sound svg { width: 24px; height: 24px; flex: none; }
-.tut-sound.shown { opacity: 1; }
+.tut-sound.shown { opacity: 1; pointer-events: auto; cursor: pointer; } /* a tap turns the sound on (D154) */
 .tut-text strong { font-weight: 700; } /* Unkempt's own bold */
 .phone.night .tut-text { color: #e7ebdf; }
 /* hints below it while it sleeps (D148, src/ui/sleephints.js): the tutorial's text, slower fades,
@@ -551,9 +571,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet-item .icon { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
 .sheet-item .icon svg { width: 100%; height: 100%; }
 .sheet-item.danger { color: #a3434b; }
-/* the QR code of the game's link at the right end of "Freunde einladen", as tall as the item (D153) */
+/* the QR code of the game's link at the right end of "Freunde einladen", 3/4 as tall as the item, centred (D153, D154) */
 .sheet-item:has(.qr) { position: relative; }
-.sheet-item .qr { position: absolute; top: 0; bottom: 0; right: 0; aspect-ratio: 1; color: var(--ink); }
+.sheet-item .qr { position: absolute; top: 12.5%; right: 0; height: 75%; aspect-ratio: 1; color: var(--ink); }
 .sheet-item .qr svg { display: block; width: 100%; height: 100%; }
 .sheet-question { margin: 0 4px 6px; font-size: 21px; line-height: 1.25; color: var(--ink); }
 .sheet-question strong { font-weight: 700; }

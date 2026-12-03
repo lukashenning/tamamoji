@@ -144,7 +144,10 @@ next dream emoji appears (3 s instead of 0.5 s). The dream channel is open only 
 up cuts it off at once (when you wake it: the moment your finger touches the stage), ringing notes and
 reverb included. A small speaker button at the top right (below the logo), always shown (D153), turns
 all of the game's sound off and on; tapping it plays a short two-note blip (up when it turns on, down
-when it turns off); the choice is remembered on the device.
+when it turns off); the choice is remembered on the device. Leaving the game (tab, browser or app
+closed or in the background) turns the sound off (D154); when it is opened again it stays off, and
+"Ton einschalten" (copy `sound.hint`) shows left of the button: it fades after 10 s, goes when the
+sound is turned on, and a tap on it turns the sound on too.
 
 ## Your side: the corner row and gestures
 
@@ -279,7 +282,8 @@ at the same step. Each step accepts only its own input (tap on the egg = ✓, ta
 4. "Es langweilt sich. …" — it says 🍳; the keyboard comes in with 16 × 🐣; tap one.
 5. "Mit jedem Emoji lernt das Tamamoji dazu. …" — your 🐣, its ⏲️; only a key goes on (gestures do
    nothing here, D147).
-6. "Auch Lob, Schelte oder einfaches Zuhören …" — no keyboard; all three hints at once, each
+6. "Dein Tamamoji lernt auch, wenn du es … lobst …" — it answers your second emoji with one of 🥚 ⏲️ 🐣 🍳
+   (random, kept after a reload; D154); no keyboard; all three hints at once, each
    disappears when done; the egg answers each of your signs with one of 🥚 ⏲️ 🐣 🍳; all three go on.
 7. "Wenn es müde ist, schläft das Tamamoji einfach ein. …" — it sleeps (night sky, a few clouds,
    dreams of 🥚 ⏲️ 🐣 🍳 with dream sounds); tap the egg to wake it.
@@ -330,12 +334,16 @@ the local network address; elsewhere the link is copied) and **Neues Tamamoji** 
 drawings as icon, in red). The sheet is off-white like the day background, the items have no box. A
 tap beside it or Escape closes it (D153: no ✗ any more, so the sheet is shorter). At the right end of
 "Freunde einladen" is a QR code of the game's link, as tall as the item (`src/ui/qr.js`, a small QR
-maker: byte mode, error correction M; D153). "Neues Tamamoji" asks in the same sheet, its height changing smoothly:
+maker; D153). It is 3/4 as tall as the item, centred (D154). Fewer squares (D154): the smallest size
+that holds the link at error correction L (7%; raised to M when that fits the same size), and
+"HTTPS://HOST/" written in capitals in the QR alphanumeric mode (scheme and host ignore case), the
+path as it is: the game's link takes 25 × 25 squares instead of 29 × 29. (Micro QR codes can't hold
+a link this long.) "Neues Tamamoji" asks in the same sheet, its height changing smoothly:
 "Möchtest du dein Tamamoji freilassen und ein neues besorgen?" — "Ja sicher" / "Nein, doch nicht".
 
 "Ja sicher" sets the creature free (it is deleted at once) and it leaves a **farewell letter**
 (`src/ui/letter.js`): a sheet of paper with a shadow, the creature in a random pose on top and a dream
-of it below, 9 signs at level 1 up to 24 at level 5 (`letterLength`). The paper is as tall as its
+of it below, 8 signs at level 1 up to 24 at level 5 (D154) (`letterLength`). The paper is as tall as its
 contents (the creature's box is trimmed to what is drawn), with two emoji lines between creature and
 signs. First the screen turns to a night sky (2.5 s, as when it falls asleep), then the paper floats up
 from the lower edge to the middle (2.4 s), and only then does the text appear below it (light):
@@ -368,6 +376,7 @@ its toolbar stays black.
 D144: the edge strips were not enough while taps passed through them: Safari colours its bars after the
 element it finds at the screen's edge by hit-testing, so the strips now catch taps and are 4 px tall
 (only covering spare margin). The "Schalte den Ton ein!" note vanishes at once with the first tap.
+A tap on the note itself turns the game's sound on, with its blip, and the note goes (D154).
 
 D145: how iOS 26 Safari colours its bars (third-party write-ups, not Apple docs: hawkshift.com/research/
 ios-26-safari-status-bar, domfly.com/blog/ios-safari-toolbar-color, gist fozzedout/5e779253…): it ignores

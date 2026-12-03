@@ -58,6 +58,8 @@ const STEPS = [
   {
     text: 'tutorial.6', // assets/copy.md
     accept: ['egg', 'beside', 'swipe'],
+    says: DREAMS, // it answers your second emoji with one of its signs (picked at random, then kept; D154)
+    fed: true, // your second emoji is shown before it
     hints: ['egg', 'beside', 'swipe'],
     all: true, // each once, in any order
   },
@@ -99,6 +101,14 @@ export function buildTutorial(state, ui) {
   soundNote.className = 'tut-sound';
   soundNote.innerHTML = `${SPEAKER}<span>${tHTML('tutorial.sound')}</span>`;
   wrap.append(soundNote);
+  // a tap on it turns the game's sound on, with its blip (D154), and the note goes
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel']) soundNote.addEventListener(type, (e) => e.stopPropagation());
+  soundNote.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ui.turnSoundOn();
+    soundNote.classList.remove('shown');
+    setTimeout(() => (soundNote.style.display = 'none'), 400); // after its fade; it doesn't come back
+  });
   const hintLayer = document.createElement('div');
   hintLayer.className = 'hints';
   wrap.append(hintLayer);
@@ -262,14 +272,22 @@ export function buildTutorial(state, ui) {
     egg.classList.toggle('asleep', !!step.asleep);
     egg.classList.toggle('hatching', !!step.hatching);
     if (step.asleep) clearRow(); // a new session after sleep, as in the game
+    let says = step.says;
+    if (Array.isArray(says)) {
+      if (!says.includes(state.said)) {
+        state.said = says[Math.floor(Math.random() * says.length)];
+        save();
+      }
+      says = state.said;
+    }
     if (fresh) {
-      if (step.says) {
-        addSign(step.says, false);
-        ui.melody(step.says, DEFAULT_VOICE, CREATURE_VOLUME);
+      if (says) {
+        addSign(says, false);
+        ui.melody(says, DEFAULT_VOICE, CREATURE_VOLUME);
       }
     } else {
       if (step.fed) addSign(state.fed || CHICK, true);
-      if (step.says) addSign(step.says, false);
+      if (says) addSign(says, false);
     }
     if (step.asleep) {
       ui.dreaming(true);
@@ -328,6 +346,7 @@ export function buildTutorial(state, ui) {
       busy = false;
       state.step++;
       state.done = [];
+      delete state.said;
       save();
       show(true);
     }, 650);

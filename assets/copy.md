@@ -68,9 +68,9 @@ Link copied
 ## release.question
 > Asked in the menu after "Neues Tamamoji".
 ### de
-Möchtest du dein Tamamoji freilassen und ein neues besorgen? **Das kannst du nicht rückgängig machen.**
+Möchtest du dein Tamamoji in die Freiheit entlassen und ein neues beginnen? **Vorsicht, das lässt sich nicht rückgängig machen!**
 ### en
-Do you want to set your Tamamoji free and get a new one? **You can't undo this.**
+Do you want to set your Tamamoji free and start a new one? **Careful, this can't be undone!**
 
 ## release.yes
 ### de
@@ -104,6 +104,13 @@ Sound off
 Ton an
 ### en
 Sound on
+
+## sound.hint
+> Left of the speaker button when the game is opened again (the sound was turned off when it was left); fades after 10 s.
+### de
+Ton einschalten
+### en
+Turn sound on
 
 ## mic.switch
 > The switch's label in mic mode (top left of the keyboard area).
@@ -150,7 +157,7 @@ Bald wird es schlüpfen. **Tippe das Ei an**, um es zu ermuntern.
 ## tutorial.2
 > Tutorial step 2: tap beside the egg.
 ### de
-Tamamoji sind kleine Wesen, die in deinem Smartphone wohnen und sich von Emoji ernähren. **Tippe neben das Ei**, um ein Lebenszeichen abzuwarten.
+Tamamoji sind kleine Wesen, die in deinem Smartphone wohnen und sich von Emoji ernähren. **Tippe neben das Ei** und warte ein Lebenszeichen ab.
 ### en
 
 ## tutorial.3

@@ -1,10 +1,28 @@
-// A small QR code maker (D153), for the menu's "Freunde einladen": the game's link as a QR code. Byte
-// mode, error correction level M (15% may be damaged), versions 1–10 (up to 213 bytes); the mask with
-// the fewest penalty points is used. Follows the QR standard (ISO 18004) in the style of Project
-// Nayuki's reference code. qrSvg(text) gives an SVG drawing with dark squares on a transparent ground.
+// A small QR code maker (D153), for the menu's "Freunde einladen": the game's link as a QR code.
+// Versions 1–10; the mask with the fewest penalty points is used. Follows the QR standard (ISO 18004) in
+// the style of Project Nayuki's reference code. qrSvg(text) gives an SVG drawing with dark squares on a
+// transparent ground.
+// Fewer dots (D154): the smallest version that holds the text at error correction level L (7% may be
+// damaged; plenty for a screen), raised to M (15%) when that still fits the same size. For a link,
+// qrUrlSvg(url) writes "HTTPS://HOST/" in capitals in the QR alphanumeric mode (5.5 bits a character
+// instead of 8; scheme and host don't care about case), the rest as it is: the game's link
+// https://lukashenning.github.io/tamamoji/ fits 25 × 25 squares instead of 29 × 29.
 
-// per version 1–10, level M: [error correction codewords per block, [[blocks, data codewords], …]]
-const BLOCKS = [
+// per version 1–10: [error correction codewords per block, [[blocks, data codewords], …]]
+const BLOCKS_L = [
+  null,
+  [7, [[1, 19]]],
+  [10, [[1, 34]]],
+  [15, [[1, 55]]],
+  [20, [[1, 80]]],
+  [26, [[1, 108]]],
+  [18, [[2, 68]]],
+  [20, [[2, 78]]],
+  [24, [[2, 97]]],
+  [30, [[2, 116]]],
+  [18, [[2, 68], [2, 69]]],
+];
+const BLOCKS_M = [
   null,
   [10, [[1, 16]]],
   [16, [[1, 28]]],
@@ -19,7 +37,33 @@ const BLOCKS = [
 ];
 const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
 
-const dataCapacity = (v) => BLOCKS[v][1].reduce((a, [n, d]) => a + n * d, 0);
+const LEVELS = { L: { blocks: BLOCKS_L, bits: 0b01 }, M: { blocks: BLOCKS_M, bits: 0b00 } };
+const dataCapacity = (v, ecl) => LEVELS[ecl].blocks[v][1].reduce((a, [n, d]) => a + n * d, 0);
+
+const ALNUM = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+const isAlnum = (text) => [...text].every((c) => ALNUM.includes(c));
+
+/** The bits of the segments ({ mode: 'alnum' | 'byte', text }) at version v. */
+function segmentBits(segments, v) {
+  const bits = [];
+  const put = (val, n) => {
+    for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+  };
+  for (const { mode, text } of segments) {
+    if (mode === 'alnum') {
+      put(0b0010, 4);
+      put(text.length, v < 10 ? 9 : 11);
+      for (let i = 0; i + 1 < text.length; i += 2) put(ALNUM.indexOf(text[i]) * 45 + ALNUM.indexOf(text[i + 1]), 11);
+      if (text.length % 2) put(ALNUM.indexOf(text[text.length - 1]), 6);
+    } else {
+      const bytes = new TextEncoder().encode(text);
+      put(0b0100, 4);
+      put(bytes.length, v < 10 ? 8 : 16);
+      for (const b of bytes) put(b, 8);
+    }
+  }
+  return bits;
+}
 
 // ── Reed–Solomon over GF(256) ──
 function mul(x, y) {
@@ -53,23 +97,20 @@ function remainder(data, div) {
   return r;
 }
 
-/** The codewords for `bytes` at version v: data (with mode, length, padding) + error correction, interleaved. */
-function codewords(bytes, v) {
-  const bits = [];
+/** The codewords at version v: data (segments, padding) + error correction, interleaved. */
+function codewords(segments, v, ecl) {
+  const bits = segmentBits(segments, v);
   const put = (val, n) => {
     for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1);
   };
-  put(0b0100, 4); // byte mode
-  put(bytes.length, v < 10 ? 8 : 16);
-  for (const b of bytes) put(b, 8);
-  const cap = dataCapacity(v) * 8;
+  const cap = dataCapacity(v, ecl) * 8;
   put(0, Math.min(4, cap - bits.length));
   put(0, (8 - (bits.length % 8)) % 8);
   for (let pad = 0xec; bits.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
   const data = [];
   for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
 
-  const [ec, groups] = BLOCKS[v];
+  const [ec, groups] = LEVELS[ecl].blocks[v];
   const div = divisor(ec);
   const blocks = [];
   let k = 0;
@@ -96,12 +137,14 @@ const MASKS = [
   (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
 ];
 
-/** The QR code of `text` as rows of booleans (true = dark). */
+/** The QR code of `text` (a string, or segments: [{ mode: 'alnum' | 'byte', text }]) as rows of booleans (true = dark). */
 export function qrMatrix(text) {
-  const bytes = [...new TextEncoder().encode(text)];
+  const segments = typeof text === 'string' ? [{ mode: isAlnum(text) ? 'alnum' : 'byte', text }] : text;
+  const fits = (v, ecl) => segmentBits(segments, v).length <= dataCapacity(v, ecl) * 8;
   let v = 1;
-  while (v <= 10 && dataCapacity(v) < bytes.length + (v < 10 ? 2 : 3)) v++;
+  while (v <= 10 && !fits(v, 'L')) v++;
   if (v > 10) throw new Error('text too long for a QR code here');
+  const ecl = fits(v, 'M') ? 'M' : 'L';
   const size = 17 + 4 * v;
   const grid = Array.from({ length: size }, () => new Array(size).fill(false));
   const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
@@ -136,9 +179,9 @@ export function qrMatrix(text) {
     }),
   );
 
-  // format bits (level M = 0b00) and, from version 7, version bits
+  // format bits (level and mask) and, from version 7, version bits
   const drawFormat = (mask) => {
-    const data = (0b00 << 3) | mask;
+    const data = (LEVELS[ecl].bits << 3) | mask;
     let r = data;
     for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
     const bits = ((data << 10) | r) ^ 0x5412;
@@ -167,7 +210,7 @@ export function qrMatrix(text) {
   }
 
   // the codewords, in the zigzag from the bottom right
-  const words = codewords(bytes, v);
+  const words = codewords(segments, v, ecl);
   let n = 0;
   for (let right = size - 1; right >= 1; right -= 2) {
     if (right === 6) right = 5;
@@ -231,3 +274,14 @@ export function qrSvg(text, margin = 1) {
   g.forEach((row, y) => row.forEach((dark, x) => dark && (d += `M${x + margin} ${y + margin}h1v1h-1z`)));
   return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 }
+
+/** A link as QR segments: scheme and host in capitals (alphanumeric mode, fewer squares), the rest as it is. */
+export function urlSegments(url) {
+  const m = /^([a-z][a-z0-9+.-]*:\/\/[^/?#]*\/?)(.*)$/i.exec(url);
+  const head = m?.[1].toUpperCase();
+  if (!head || !isAlnum(head)) return url;
+  return m[2] ? [{ mode: 'alnum', text: head }, { mode: 'byte', text: m[2] }] : [{ mode: 'alnum', text: head }];
+}
+
+/** A link's QR code as SVG (see urlSegments). */
+export const qrUrlSvg = (url, margin = 1) => qrSvg(urlSegments(url), margin);

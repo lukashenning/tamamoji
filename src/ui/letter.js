@@ -1,6 +1,6 @@
 // The farewell letter (D140): when you set your creature free ("Neues Tamamoji" → "Ja sicher"), it
 // leaves you a letter: a sheet of paper (with a shadow) with the creature in a random pose on top and
-// a dream of it below, longer the higher its level (9 signs at level 1 … 24 at level 5). Below the
+// a dream of it below, longer the higher its level (8 signs at level 1 … 24 at level 5). Below the
 // paper: "Dein Tamamoji hat dir einen Abschiedsbrief geschrieben. Adieu!" A tap anywhere goes on (the
 // tutorial for the next one starts).
 
@@ -8,10 +8,10 @@ import { buildCreature } from './creature.js';
 import { fillSign } from './signs.js';
 import { tHTML } from './copy.js';
 
-/** How many dream signs the letter has at a level (1…5): 9 … 24. */
+/** How many dream signs the letter has at a level (1…5): 8, 12, 16, 20, 24. */
 const SKY_MS = 2500; // the night sky's fade (as in the game)
 
-export const letterLength = (level) => Math.round(9 + ((Math.min(5, Math.max(1, level)) - 1) * 15) / 4);
+export const letterLength = (level) => 8 + (Math.min(5, Math.max(1, Math.round(level))) - 1) * 4;
 
 /**
  * @param {HTMLElement} phone  where it is shown (over the whole game)

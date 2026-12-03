@@ -576,6 +576,7 @@ const tutorialUI = {
   dreamMs: () => s.params.dreamIntervalSec * 1000,
   melody: playMelody,
   notes: playNotes,
+  turnSoundOn: () => switchSound(true), // a tap on "Schalte den Ton ein!"
   hatch,
 };
 
@@ -718,7 +719,7 @@ document.getElementById('logo').addEventListener('click', () => menu.show());
 
 /**
  * "Neues Tamamoji" → "Ja sicher": the creature is set free. It leaves a farewell letter (a random pose
- * of it and a dream, 9…24 signs by level); a tap on it starts the tutorial for the next one. In the
+ * of it and a dream, 8…24 signs by level); a tap on it starts the tutorial for the next one. In the
  * tutorial there is no creature yet: it simply starts again.
  */
 function release() {
@@ -792,19 +793,54 @@ drawMute();
 for (const type of ['pointerdown', 'pointerup', 'pointercancel']) muteBtn.addEventListener(type, (e) => e.stopPropagation());
 muteBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  switchSound(!soundOn());
+});
+let muteTimer = 0;
+/** Sound on or off with its blip (the button, "Ton einschalten", the tutorial's sound note). */
+function switchSound(on) {
   unlockAudio();
-  const on = !soundOn();
   clearTimeout(muteTimer);
   if (on) {
     setSound(true);
     playNotes(SOUND_ON, PLAYER_VOICE, 0.6, 180);
+    hideSoundHint();
   } else {
     playNotes(SOUND_OFF, PLAYER_VOICE, 0.6, 180);
     muteTimer = setTimeout(() => setSound(false), 320); // after its blip
   }
   drawMute(on); // the icon changes at once
+}
+// leaving the game (tab, browser or app closed or in the background) turns the sound off (D154); when
+// it is opened again it stays off, and "Ton einschalten" shows left of the button for 10 s (gone once
+// the sound is turned on; a tap on it turns it on too)
+const soundHint = document.getElementById('sound-hint');
+let soundHintTimer = 0;
+function showSoundHint() {
+  if (soundOn()) return;
+  clearTimeout(soundHintTimer);
+  soundHint.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => soundHint.classList.add('shown')));
+  soundHintTimer = setTimeout(hideSoundHint, 10000);
+}
+function hideSoundHint() {
+  if (soundHint.hidden) return;
+  clearTimeout(soundHintTimer);
+  soundHint.classList.remove('shown');
+  soundHintTimer = setTimeout(() => (soundHint.hidden = true), 1000); // after its fade
+}
+for (const type of ['pointerdown', 'pointerup', 'pointercancel']) soundHint.addEventListener(type, (e) => e.stopPropagation());
+soundHint.addEventListener('click', (e) => {
+  e.stopPropagation();
+  switchSound(true);
 });
-let muteTimer = 0;
+function leave() {
+  clearTimeout(muteTimer);
+  if (soundOn()) setSound(false);
+  drawMute(false);
+}
+document.addEventListener('visibilitychange', () => (document.hidden ? leave() : setTimeout(showSoundHint, 300)));
+addEventListener('pagehide', leave);
+addEventListener('pageshow', (e) => e.persisted && showSoundHint());
 
 // ── start ──
 // always the newest files (see sw.js); also lets the game start without a connection. Only on the
@@ -871,6 +907,7 @@ Promise.all([look.ready, s.tut?.ready]).then(() => {
     tick(); // its look and sleep state are in place under the loading sky
     requestAnimationFrame(() => {
       endBoot();
+      showSoundHint(); // the sound was turned off when the game was last left
       // the tutorial's first step shows once the loading screen has gone
       if (s.tut) setTimeout(() => s.tut?.begin(), 1500);
     });

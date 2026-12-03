@@ -4,7 +4,7 @@
 // Escape closes it (no ✗ since D153).
 
 import { t } from './copy.js';
-import { qrSvg } from './qr.js';
+import { qrUrlSvg } from './qr.js';
 
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
 const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>';
@@ -26,7 +26,7 @@ export function buildMenu(root, on) {
   // the game's link as a QR code, at the right end of "Freunde einladen", as tall as the item (D153)
   const link = location.origin + location.pathname;
   try {
-    invite.insertAdjacentHTML('beforeend', `<span class="qr">${qrSvg(link)}</span>`);
+    invite.insertAdjacentHTML('beforeend', `<span class="qr">${qrUrlSvg(link)}</span>`);
   } catch {
     // no QR code then
   }
