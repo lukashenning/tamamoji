@@ -406,7 +406,7 @@ the tutorial's font and size (light on the night sky; a long one gets smaller, d
 ends above the screen's bottom). The first comes once the night has faded in (2.6 s); every 10 s
 another one, picked at random (none comes back before 10 others have been shown, remembered on the device; D153), with a 1 s fade out and in. A touch that
 wakes it fades it out. The hints are in `assets/hints.md`: one line per hint starting with `- `, under
-`## de` / `## en` (the language set in copy.md; `**bold**` works), read by `src/ui/sleephints.js`.
+`## de` / `## en` (the language set in copy.md; `**bold**` works), read by `src/ui/hints.js` (was sleephints.js).
 Spelling fixed in a few of the user's hints (commas, "neugeborenes", "Gesagte", "für am
 wahrscheinlichsten", "beieinander", „…“ quotes). Tutorial step 6 now starts with "Das Tamamoji prägt
 sich die Abfolge von Emojis ein."
@@ -443,3 +443,12 @@ The game's language: the one picked in the menu (remembered on the device), else
 once (page texts, the tutorial's text, the next sleep hint, labels). Text over the background
 (tutorial, hints, sound notes, the letter's line) has a subtle drop shadow, darker at night.
 
+D157: awake hints and the step-6 labels. While a level-1 creature is awake (not in the tutorial, not
+under the letter), a hint from `assets/awake-hints.md` shows below it, in the same way as the sleep
+hints (every 10 s, none back within 10, kept on the device under `tamamoji.awakeHintsShown`; a long
+one shrinks to 16 px so it ends above the keyboard's top). They stop once it shows level 2; while it
+sleeps the sleep hints take over. Both come from `src/ui/hints.js` (given a file, a key and the line to
+end above). "etwas Unpassendes", "etwas Schönes oder Lustiges" capitalised in the user's texts. In
+tutorial step 6 each dot has a label above it, the size of "Schalte den Ton ein!": "Loben" (green, on
+the egg), "Zuhören" (blue, beside it), "Schimpfen" (red, the swipe; the label stays still), moved
+sideways if it would leave the screen (copy `tutorial.praise`, `tutorial.listen`, `tutorial.scold`).

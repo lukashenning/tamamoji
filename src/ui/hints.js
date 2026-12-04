@@ -1,6 +1,8 @@
-// Hints while it sleeps (D148): below the sleeping creature (not in the tutorial) one hint from
-// assets/hints.md, in the tutorial's font and size; every 10 s another one, picked at random (none comes
-// back before 10 others have been shown, D153), with a slow fade between them. A long hint gets a smaller font (down to 16 px) so it fits above the bottom.
+// Hints below the creature (not in the tutorial), in the tutorial's font and size: while it sleeps one
+// from assets/hints.md (D148), while a level-1 creature is awake one from assets/awake-hints.md (D157).
+// Every 10 s another one, picked at random (none comes back before 10 others have been shown, D153),
+// with a slow fade between them. A long hint gets a smaller font (down to 16 px) so it ends above a line
+// (the screen's bottom while it sleeps, the keyboard's top while it is awake).
 // The hints are in the game's language; when it is switched in the menu, the next one comes at once (D156).
 
 import { language, toHTML, onLanguage } from './copy.js';
@@ -24,12 +26,14 @@ export function parseHints(md, lang) {
 }
 
 /**
- * @param {HTMLElement} wrap    the creature's box (the hint sits below it)
- * @param {HTMLElement} stage   for its width
- * @param {HTMLElement} bottom  the hint must end above this element's bottom (the keyboard area's)
- * @returns {(on: boolean) => void}  on while it sleeps, off when it wakes
+ * @param {HTMLElement} wrap      the creature's box (the hint sits below it)
+ * @param {HTMLElement} stage     for its width
+ * @param {() => number} limit    the hint must end above this (px from the window's top)
+ * @param {string} file           the hints file (assets/hints.md, assets/awake-hints.md)
+ * @param {string} key            where the last hints shown are kept on the device
+ * @returns {(on: boolean) => void}  on / off
  */
-export function buildSleepHints(wrap, stage, bottom) {
+export function buildHints(wrap, stage, limit, file, key) {
   const el = document.createElement('div');
   el.className = 'tut-text sleep-hint';
   el.setAttribute('aria-live', 'polite');
@@ -39,14 +43,14 @@ export function buildSleepHints(wrap, stage, bottom) {
   let md = ''; // the hints file, kept for a switch of language
   // the last hints shown (up to 10), which are not picked again yet; kept on the device, so this holds
   // across closing and reopening the app too
-  const KEY = 'tamamoji.hintsShown';
+  const KEY = key;
   let recent = [];
   try {
     recent = JSON.parse(localStorage.getItem(KEY) || '[]').filter((x) => typeof x === 'string');
   } catch {}
   let on = false;
   let timer = 0;
-  load().then((text) => {
+  load(file).then((text) => {
     md = text;
     hints = parseHints(md, language());
     if (on && !el.classList.contains('shown')) next();
@@ -59,9 +63,9 @@ export function buildSleepHints(wrap, stage, bottom) {
   function fit() {
     el.style.width = `${stage.clientWidth - 2 * MARGIN}px`;
     el.style.fontSize = '';
-    const limit = bottom.getBoundingClientRect().bottom - 12;
+    const end = limit() - 12;
     let size = parseFloat(getComputedStyle(el).fontSize);
-    while (el.getBoundingClientRect().bottom > limit && size > MIN_SIZE) el.style.fontSize = `${--size}px`;
+    while (el.getBoundingClientRect().bottom > end && size > MIN_SIZE) el.style.fontSize = `${--size}px`;
   }
 
   function next() {
@@ -96,10 +100,10 @@ export function buildSleepHints(wrap, stage, bottom) {
   };
 }
 
-async function load() {
+async function load(file) {
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
-      const res = await fetch('assets/hints.md', { cache: 'no-cache' });
+      const res = await fetch(file, { cache: 'no-cache' });
       if (res.ok) return await res.text();
     } catch {
       // try again below

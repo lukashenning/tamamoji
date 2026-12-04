@@ -19,7 +19,7 @@ import { loadCopy, applyCopy, t, onLanguage } from './ui/copy.js';
 import { buildMenu } from './ui/menu.js';
 import { showLetter, letterLength } from './ui/letter.js';
 import { randomMove } from './core/look.js';
-import { buildSleepHints } from './ui/sleephints.js';
+import { buildHints } from './ui/hints.js';
 
 // the game's texts first (assets/copy.md, D128): the page's and the tutorial's
 await loadCopy();
@@ -401,6 +401,7 @@ function render() {
   }
 
   sleepHints(!m.awake && !s.waking); // hints below it while it sleeps (D148)
+  awakeHints(m.awake && Math.round(m.shownLevel()) <= 1); // … and while a level-1 creature is awake (D157)
   setDreaming(!m.awake && !s.waking); // waking cuts the dream sounds off at once; falling asleep opens them (unless muted)
 
   // keyboard: most recent emojis | the hour's random set (✅ ❌ ❓ are gestures, not keys).
@@ -447,11 +448,28 @@ let cloudWant = 0;
 let lastCloudFrame = 0;
 let nextCloudBirth = 0;
 
-/** Hints below it while it sleeps (D148, src/ui/sleephints.js): on / off (made on first use). */
-let hintsSet = null;
+/**
+ * Hints below it (src/ui/hints.js): while it sleeps (D148), ending above the screen's bottom; while a
+ * level-1 creature is awake (D157), ending above the keyboard's top (where it is once it has slid in).
+ * On / off; each made on first use.
+ */
+let sleepHintsSet = null;
+let awakeHintsSet = null;
+const hintArgs = () => [document.querySelector('.creature-wrap'), document.querySelector('.stage')];
 function sleepHints(on) {
-  hintsSet ??= buildSleepHints(document.querySelector('.creature-wrap'), document.querySelector('.stage'), document.getElementById('palette-wrap'));
-  hintsSet(on);
+  if (!sleepHintsSet && !on) return;
+  sleepHintsSet ??= buildHints(...hintArgs(), () => kbWrap.getBoundingClientRect().bottom, 'assets/hints.md', 'tamamoji.hintsShown');
+  sleepHintsSet(on);
+}
+function awakeHints(on) {
+  if (!awakeHintsSet && !on) return;
+  awakeHintsSet ??= buildHints(
+    ...hintArgs(),
+    () => kbWrap.getBoundingClientRect().bottom - kbWrap.firstElementChild.offsetHeight,
+    'assets/awake-hints.md',
+    'tamamoji.awakeHintsShown',
+  );
+  awakeHintsSet(on);
 }
 
 /** tiredness 0 (full) … 1 (empty); asleep: show them */
@@ -589,6 +607,7 @@ const tutorialUI = {
 function startTutorial(saved, beginAfter = null) {
   if (s.mic) setMic(false);
   sleepHints(false);
+  awakeHints(false);
   if (s.tut) s.tut.destroy();
   if (s.save) renderSigns([]);
   const wasNight = document.querySelector('.phone').classList.contains('night');
@@ -738,6 +757,7 @@ function release() {
   s.letter = true; // the game stands still under the letter
   setDreaming(false);
   sleepHints(false);
+  awakeHints(false);
   showLetter(document.querySelector('.phone'), look, () => {
     s.letter = false;
     startTutorial(null, 0);

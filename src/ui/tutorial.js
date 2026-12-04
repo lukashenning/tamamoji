@@ -61,6 +61,7 @@ const STEPS = [
     says: DREAMS, // it answers your second emoji with one of its signs (picked at random, then kept; D154)
     fed: true, // your second emoji is shown before it
     hints: ['egg', 'beside', 'swipe'],
+    labels: true, // each dot with its label above it: Loben, Zuhören, Schimpfen (D157)
     all: true, // each once, in any order
   },
   {
@@ -173,8 +174,9 @@ export function buildTutorial(state, ui) {
     });
   }
 
-  /** Hints where the egg is: green on it, blue beside it, red swiping below it. */
-  function showHints(kinds) {
+  /** Hints where the egg is: green on it, blue beside it, red swiping below it (with labels in step 6). */
+  const LABELS = { egg: 'tutorial.praise', beside: 'tutorial.listen', swipe: 'tutorial.scold' }; // assets/copy.md
+  function showHints(kinds, labels) {
     hintLayer.replaceChildren();
     const path = egg.querySelector('path');
     if (!path || !kinds?.length) return;
@@ -195,8 +197,20 @@ export function buildTutorial(state, ui) {
       h.style.left = x(at[kind][0]);
       h.style.top = y(at[kind][1]);
       h.innerHTML = '<span class="dot"></span>';
+      if (labels) h.insertAdjacentHTML('beforeend', `<span class="hint-label" data-copy="${LABELS[kind]}">${tHTML(LABELS[kind])}</span>`);
       hintLayer.append(h);
+      keepOnScreen(h.querySelector('.hint-label'));
     }
+  }
+
+  /** A dot's label: moved sideways so it stays on the screen (the blue dot is near its right edge). */
+  function keepOnScreen(label) {
+    if (!label) return;
+    label.style.marginLeft = '';
+    const st = ui.stage.getBoundingClientRect();
+    const r = label.getBoundingClientRect();
+    const shift = Math.max(0, st.left + 8 - r.left) - Math.max(0, r.right - (st.right - 8));
+    if (shift) label.style.marginLeft = `${shift}px`;
   }
 
   /**
@@ -314,7 +328,7 @@ export function buildTutorial(state, ui) {
             text.classList.add('shown');
             soundNote.classList.toggle('shown', state.step === 0 && soundNote.style.display !== 'none');
             // the hints come a while after the text (1 s)
-            hintTimer = setTimeout(() => showHints(step.hints), 1000);
+            hintTimer = setTimeout(() => showHints(step.hints, step.labels), 1000);
             // the last step: it hatches by itself, 5 s after the text (the creature takes the egg's place)
             if (step.hatching) hatchTimer = setTimeout(() => !ended && !busy && ((busy = true), ui.hatch()), 5000);
           },
@@ -432,12 +446,13 @@ export function buildTutorial(state, ui) {
   const onResize = () =>
     requestAnimationFrame(() => {
       fit();
-      if (hintLayer.children.length) showHints(STEPS[state.step]?.hints);
+      if (hintLayer.children.length) showHints(STEPS[state.step]?.hints, STEPS[state.step]?.labels);
     });
   addEventListener('resize', onResize);
   // the language switched in the menu (D156): the step's text and the sound note in the new one
   const stopLanguage = onLanguage(() => {
     soundNote.querySelector('span').innerHTML = tHTML('tutorial.sound');
+    hintLayer.querySelectorAll('.hint-label').forEach(keepOnScreen); // their texts are new (data-copy)
     if (text.innerHTML) {
       text.innerHTML = tHTML(STEPS[state.step].text);
       onResize();

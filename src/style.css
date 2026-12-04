@@ -465,8 +465,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
    a little stronger for the light text at night */
 .tut-text, .tut-sound, .sound-hint, .letter-text { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
 .phone.night .tut-text, .phone.night .tut-sound, .phone.night .sound-hint, .letter-text { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
-/* hints below it while it sleeps (D148, src/ui/sleephints.js): the tutorial's text, slower fades,
-   clear of the home indicator */
+/* hints below it while it sleeps (D148) or while a level-1 creature is awake (D157; src/ui/hints.js): the
+   tutorial's text, slower fades, clear of the home indicator */
 .sleep-hint { padding-bottom: env(safe-area-inset-bottom, 0px); transition: opacity 1s ease-in-out, color 2.5s ease-in-out; }
 .egg {
   position: absolute;
@@ -509,6 +509,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: 2px solid var(--c);
   opacity: 0;
   animation: hint-ring 2.8s ease-out infinite;
+}
+/* step 6: a label above each dot (Loben, Zuhören, Schimpfen; D157), the size of the sound note; it stays
+   still (the swipe's dot moves below it) */
+.hint-label {
+  position: absolute;
+  left: 0;
+  bottom: 26px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 20px/1.2 var(--font);
+  color: var(--ink);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 /* the swipe: the same speed as before over a wider stretch (200 px) */
 .hint-swipe .dot { animation: hint-swipe 3.2s ease-in-out infinite; }

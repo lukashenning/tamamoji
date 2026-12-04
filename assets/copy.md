@@ -212,6 +212,27 @@ Dein Tamamoji lernt auch, wenn du es für Verhalten lobst, zurechtweist oder ihm
 ### en
 Your Tamamoji also learns when you praise or scold its behaviour, or simply listen to it. **Give it a try**!
 
+## tutorial.praise
+> Tutorial step 6: a little label above the green dot on the egg (tap the egg), the size of "Schalte den Ton ein!".
+### de
+Loben
+### en
+Praise
+
+## tutorial.scold
+> Tutorial step 6: the label above the red dot (swipe).
+### de
+Schimpfen
+### en
+Scold
+
+## tutorial.listen
+> Tutorial step 6: the label above the blue dot beside the egg (tap beside it).
+### de
+Zuhören
+### en
+Listen
+
 ## tutorial.7
 > Tutorial step 7: it sleeps; tap it to wake it.
 ### de
