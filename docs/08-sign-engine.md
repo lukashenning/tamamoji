@@ -435,3 +435,11 @@ their reference (the 636 px drawing in an 824 px tile: the egg fills ~71% of the
 192 and 512 px in manifest.json for Android, also as maskable: the egg stays inside the round safe
 zone). In tutorial step 6 the egg changes to another drawing with each answer.
 
+D156: languages. Every text has an English version (copy.md and hints.md, translated from the German).
+The game's language: the one picked in the menu (remembered on the device), else the device's own
+(navigator.languages, first one the copy file has), else `fallback: en` in copy.md. The menu has
+"Sprache" / "Language" below "Freunde einladen", with the language's flag (copy `language.flag`: 🇩🇪,
+🇬🇧) as its icon; each tap goes on to the next language in the file's order, and everything changes at
+once (page texts, the tutorial's text, the next sleep hint, labels). Text over the background
+(tutorial, hints, sound notes, the letter's line) has a subtle drop shadow, darker at night.
+

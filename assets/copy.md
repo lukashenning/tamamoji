@@ -1,8 +1,13 @@
 # Tamamoji: all texts the game shows
 
-The game reads this file when it starts and shows every text in the language set here:
+The game reads this file when it starts. It shows the texts in the language picked in the menu
+("Sprache", remembered on the device); if none was picked, in the device's own language if this file has
+it, otherwise in this one:
 
-language: de
+fallback: en
+
+The menu's "Sprache" goes round the languages in the order they first appear below (de, en). A new
+language is a new `### xx` block (two-letter code) under each text, plus its flag under `language.flag`.
 
 Each text has a heading `## key` (the game finds the text by it: please don't change the keys) and one
 block per language, `### de` (German) and `### en` (English). A text's lines are shown as separate lines.
@@ -44,6 +49,20 @@ Freunde einladen
 ### en
 Invite friends
 
+## menu.language
+> Menu: below "Freunde einladen", with the language's flag as its icon; a tap switches to the next language.
+### de
+Sprache
+### en
+Language
+
+## language.flag
+> The flag emoji shown as the "Sprache" item's icon, one per language.
+### de
+🇩🇪
+### en
+🇬🇧
+
 ## menu.new
 > Menu (in red): set the creature free and start over (asks first).
 ### de
@@ -76,7 +95,7 @@ Do you want to set your Tamamoji free and start a new one? **Careful, this can't
 ### de
 Ja sicher
 ### en
-Sure
+Yes, sure
 
 ## release.no
 ### de
@@ -153,12 +172,15 @@ Turn the sound on!
 Siehe da, ein Tamamoji-Ei!
 Bald wird es schlüpfen. **Tippe das Ei an**, um es zu ermuntern.
 ### en
+Look at that, a Tamamoji egg!
+It will hatch soon. **Tap the egg** to cheer it on.
 
 ## tutorial.2
 > Tutorial step 2: tap beside the egg.
 ### de
 Tamamoji sind kleine Wesen, die in deinem Smartphone wohnen und sich von Emoji ernähren. **Tippe neben das Ei** und warte ein Lebenszeichen ab.
 ### en
+Tamamoji are little creatures that live in your smartphone and feed on emoji. **Tap beside the egg** and wait for a sign of life.
 
 ## tutorial.3
 > Tutorial step 3: it says 🥚; swipe.
@@ -166,33 +188,40 @@ Tamamoji sind kleine Wesen, die in deinem Smartphone wohnen und sich von Emoji e
 Huch? Es scheint sein Ei nicht verlassen zu wollen.
 **Wische über den Bildschirm**, um mit dem Tamamoji zu schimpfen.
 ### en
+Huh? It doesn't seem to want to leave its egg.
+**Swipe across the screen** to scold the Tamamoji.
 
 ## tutorial.4
 > Tutorial step 4: it says 🍳; the keyboard comes in with 16 × 🐣.
 ### de
 Dein Tamamoji langweilt sich. **Füttere es** mit einem Emoji.
 ### en
+Your Tamamoji is bored. **Feed it** an emoji.
 
 ## tutorial.5
 > Tutorial step 5: it answers ⏲️; a key goes on (gestures do nothing here).
 ### de
 Mit jedem Emoji lernt das Tamamoji dazu. Wenn du es regelmäßig fütterst, wächst es. Gib ihm **noch eins**!
 ### en
+With every emoji, the Tamamoji learns something new. If you feed it regularly, it grows. Give it **another one**!
 
 ## tutorial.6
 > Tutorial step 6: all three gestures.
 ### de
 Dein Tamamoji lernt auch, wenn du es für Verhalten lobst, zurechtweist oder ihm einfach etwas zuhörst. **Versuch es**!
 ### en
+Your Tamamoji also learns when you praise or scold its behaviour, or simply listen to it. **Give it a try**!
 
 ## tutorial.7
 > Tutorial step 7: it sleeps; tap it to wake it.
 ### de
 Jetzt ist dein Tamamoji eingeschlafen. **Tipp es an**, um es zu wecken.
 ### en
+Now your Tamamoji has fallen asleep. **Tap it** to wake it up.
 
 ## tutorial.8
 > Tutorial step 8: it hatches by itself 5 seconds after this text appears (no input).
 ### de
 Nanu? Es schlüpft!
 ### en
+Oh? It's hatching!

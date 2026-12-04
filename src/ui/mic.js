@@ -8,7 +8,7 @@
 import { MelodyListener } from '../core/hearing.js';
 import { audioContext, playingNow, playbackSession } from './sound.js';
 import { fillSign } from './signs.js';
-import { t } from './copy.js';
+import { t, onLanguage } from './copy.js';
 
 const WINDOW = 1024; // samples analysed at a time (~21 ms at 48 kHz)
 const HOP = 512; // analysed every this many samples (~10 ms)
@@ -22,6 +22,11 @@ export function buildMic(panel, { onSign, onExit }) {
     <div class="mic-heard"></div>
     <div class="mic-hint"></div>`;
   const toggle = panel.querySelector('input');
+  // the language switched in the menu (D156)
+  onLanguage(() => {
+    panel.querySelector('.mic-label').textContent = t('mic.switch') || 'Mic';
+    if (hint.textContent) hint.textContent = t('mic.hint');
+  });
   const canvas = panel.querySelector('canvas');
   const note = panel.querySelector('.mic-note');
   const heardEl = panel.querySelector('.mic-heard');

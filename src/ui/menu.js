@@ -1,9 +1,10 @@
 // The menu (D140): tapping the logo slides a sheet up from below. Items: Mic-Modus, Freunde einladen
-// (the phone's share dialog with the game's link; a QR code of the link on the right, D153), Neues
+// (the phone's share dialog with the game's link; a QR code of the link on the right, D153), Sprache
+// (the language's flag; each tap goes on to the next language, D156), Neues
 // Tamamoji (in red; asks in the same sheet, the sheet's height changing smoothly). A tap beside it or
 // Escape closes it (no ✗ since D153).
 
-import { t } from './copy.js';
+import { t, languages, language, setLanguage } from './copy.js';
 import { qrUrlSvg } from './qr.js';
 
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
@@ -82,6 +83,10 @@ export function buildMenu(root, on) {
     } catch {
       // the share dialog was closed: nothing to do
     }
+  });
+  root.querySelector('#menu-language').addEventListener('click', () => {
+    const ls = languages();
+    setLanguage(ls[(ls.indexOf(language()) + 1) % ls.length]); // the texts (and this item's flag) change at once
   });
   root.querySelector('#menu-new').addEventListener('click', () => swap(ask));
   root.querySelector('#release-no').addEventListener('click', hide);

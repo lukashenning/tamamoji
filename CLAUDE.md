@@ -63,8 +63,9 @@ back without being asked. Prefer tuning existing parameters.
   identity is a placeholder (`lukas@tamagoji.local`).
 - **Everything in English**: code, comments, docs, conversation. (The original notes were German;
   the translation lives in `docs/01-vision.md`.) Exception: the game's copy (what players read) is in
-  `assets/copy.md`, German first with room for English (D128); `language: de` there picks the language.
-  Any new text the game shows goes into that file, not into the code.
+  `assets/copy.md` (and the sleep hints in `assets/hints.md`), German and English (D128, D156); the game
+  follows the device's language (else `fallback: en`), switchable in the menu. Any new text the game
+  shows goes into those files, in both languages, not into the code.
 - The user has **little ML background**. Explain ML concepts in plain language, give a clear
   recommendation with pros/cons, and prefer approaches that can be shown in experiments over theory.
 - Concept work lives in `docs/`. Keep it current:

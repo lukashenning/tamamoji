@@ -14,7 +14,7 @@ import { DEFAULT_VOICE, PLAYER_VOICE } from '../core/voice.js';
 import { fillSign } from './signs.js';
 import { saveTutorial } from './store.js';
 import { CREATURE_VOLUME } from './sound.js';
-import { tHTML } from './copy.js';
+import { tHTML, onLanguage } from './copy.js';
 import { hourlySet } from '../core/keyboard.js';
 
 const CHICK = '🐣';
@@ -414,6 +414,7 @@ export function buildTutorial(state, ui) {
     ended = true;
     clearTimeout(layoutTimer);
     removeEventListener('resize', onResize);
+    stopLanguage();
     clearTimeout(textTimer);
     clearTimeout(hintTimer);
     clearTimeout(hatchTimer);
@@ -434,6 +435,14 @@ export function buildTutorial(state, ui) {
       if (hintLayer.children.length) showHints(STEPS[state.step]?.hints);
     });
   addEventListener('resize', onResize);
+  // the language switched in the menu (D156): the step's text and the sound note in the new one
+  const stopLanguage = onLanguage(() => {
+    soundNote.querySelector('span').innerHTML = tHTML('tutorial.sound');
+    if (text.innerHTML) {
+      text.innerHTML = tHTML(STEPS[state.step].text);
+      onResize();
+    }
+  });
 
   return { ready, begin, input, onEgg, destroy };
 }

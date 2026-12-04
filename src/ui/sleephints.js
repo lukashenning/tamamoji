@@ -1,8 +1,9 @@
 // Hints while it sleeps (D148): below the sleeping creature (not in the tutorial) one hint from
 // assets/hints.md, in the tutorial's font and size; every 10 s another one, picked at random (none comes
 // back before 10 others have been shown, D153), with a slow fade between them. A long hint gets a smaller font (down to 16 px) so it fits above the bottom.
+// The hints are in the game's language; when it is switched in the menu, the next one comes at once (D156).
 
-import { language, toHTML } from './copy.js';
+import { language, toHTML, onLanguage } from './copy.js';
 
 const SHOW_MS = 10000; // each hint's turn
 const FADE_MS = 1000; // its fade out and in (CSS .sleep-hint)
@@ -35,6 +36,7 @@ export function buildSleepHints(wrap, stage, bottom) {
   wrap.append(el);
 
   let hints = [];
+  let md = ''; // the hints file, kept for a switch of language
   // the last hints shown (up to 10), which are not picked again yet; kept on the device, so this holds
   // across closing and reopening the app too
   const KEY = 'tamamoji.hintsShown';
@@ -44,9 +46,14 @@ export function buildSleepHints(wrap, stage, bottom) {
   } catch {}
   let on = false;
   let timer = 0;
-  load().then((h) => {
-    hints = h;
+  load().then((text) => {
+    md = text;
+    hints = parseHints(md, language());
     if (on && !el.classList.contains('shown')) next();
+  });
+  onLanguage(() => {
+    hints = parseHints(md, language());
+    if (on && el.classList.contains('shown')) next();
   });
 
   function fit() {
@@ -93,11 +100,11 @@ async function load() {
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
       const res = await fetch('assets/hints.md', { cache: 'no-cache' });
-      if (res.ok) return parseHints(await res.text(), language());
+      if (res.ok) return await res.text();
     } catch {
       // try again below
     }
     await new Promise((ok) => setTimeout(ok, 1000 * 2 ** attempt));
   }
-  return [];
+  return '';
 }

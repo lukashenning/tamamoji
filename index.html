@@ -110,6 +110,7 @@
               <div class="sheet-view" id="sheet-menu">
                 <button class="sheet-item" id="menu-mic" type="button"><span class="icon"></span><span data-copy="menu.mic">Mic-Modus</span></button>
                 <button class="sheet-item" id="menu-invite" type="button"><span class="icon"></span><span data-copy="menu.invite">Freunde einladen</span></button>
+                <button class="sheet-item" id="menu-language" type="button"><span class="icon flag" data-copy="language.flag"></span><span data-copy="menu.language">Sprache</span></button>
                 <button class="sheet-item danger" id="menu-new" type="button"><span class="icon"></span><span data-copy="menu.new">Neues Tamamoji</span></button>
               </div>
               <div class="sheet-view" id="sheet-release" hidden>
@@ -131,11 +132,23 @@
         var html = document.documentElement;
         if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) html.classList.add('game-only');
         var box = document.getElementById('boot-logo');
-        // the loading text in the chosen language, from the copy file (assets/copy.md, D128)
+        // the loading text in the chosen language, from the copy file (assets/copy.md, D128): picked in
+        // the menu, else the device's, else the file's fallback (as src/ui/copy.js, D156)
         fetch('assets/copy.md')
           .then(function (r) { return r.ok ? r.text() : ''; })
           .then(function (md) {
-            var lang = (md.match(/^language:\s*(\w+)/im) || [])[1] || 'de';
+            var langs = [];
+            md.replace(/^### (\w+)\s*$/gm, function (_, l) { l = l.toLowerCase(); if (langs.indexOf(l) < 0) langs.push(l); return _; });
+            var lang = null;
+            try { lang = localStorage.getItem('tamamoji.language'); } catch (e) {}
+            if (langs.indexOf(lang) < 0) {
+              lang = null;
+              (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).some(function (l) {
+                l = String(l).slice(0, 2).toLowerCase();
+                return langs.indexOf(l) >= 0 && (lang = l);
+              });
+            }
+            lang = lang || (md.match(/^(?:fallback|language):\s*(\w+)/im) || [])[1] || 'en';
             var part = md.split(/^## loading\s*$/m)[1];
             if (!part) return;
             part = part.split(/^## /m)[0];

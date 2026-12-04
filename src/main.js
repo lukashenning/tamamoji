@@ -15,7 +15,7 @@ import { fillSign } from './ui/signs.js';
 import { playMelody, playNotes, playDreamMelody, setDreaming, unlockAudio, setSound, soundOn, playingNow, CREATURE_VOLUME } from './ui/sound.js';
 import { newCreature, loadCreature, saveCreature, loadParams, saveParams, exportFile, importFile, loadTutorial, saveTutorial, clearTutorial, clearCreature } from './ui/store.js';
 import { buildTutorial, newTutorial } from './ui/tutorial.js';
-import { loadCopy, applyCopy, t } from './ui/copy.js';
+import { loadCopy, applyCopy, t, onLanguage } from './ui/copy.js';
 import { buildMenu } from './ui/menu.js';
 import { showLetter, letterLength } from './ui/letter.js';
 import { randomMove } from './core/look.js';
@@ -789,6 +789,7 @@ function drawMute(on = soundOn()) {
   muteBtn.setAttribute('aria-label', t(on ? 'sound.mute' : 'sound.unmute'));
 }
 drawMute();
+onLanguage(() => drawMute()); // its label for screen readers (D156)
 // its own taps must not reach the stage (where a tap would wake the creature)
 for (const type of ['pointerdown', 'pointerup', 'pointercancel']) muteBtn.addEventListener(type, (e) => e.stopPropagation());
 muteBtn.addEventListener('click', (e) => {
