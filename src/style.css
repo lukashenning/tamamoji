@@ -510,8 +510,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   opacity: 0;
   animation: hint-ring 2.8s ease-out infinite;
 }
-/* step 6: a label above each dot (Loben, Zuhören, Schimpfen; D157), the size of the sound note; it stays
-   still (the swipe's dot moves below it) */
+/* step 6: a label above each dot (Loben, Zuhören, Schimpfen; D157), the size of the sound note, in its
+   dot's colour; the swipe's label moves and fades with its dot (D158) */
 .hint-label {
   position: absolute;
   left: 0;
@@ -519,8 +519,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transform: translateX(-50%);
   white-space: nowrap;
   font: 20px/1.2 var(--font);
-  color: var(--ink);
+  color: var(--c);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+.hint-swipe .hint-label { animation: hint-swipe-label 3.2s ease-in-out infinite; }
+@keyframes hint-swipe-label {
+  0% { opacity: 0; transform: translateX(calc(-50% - 110px)); }
+  12% { opacity: 1; transform: translateX(calc(-50% - 100px)); }
+  78% { opacity: 1; transform: translateX(calc(-50% + 100px)); }
+  90%, 100% { opacity: 0; transform: translateX(calc(-50% + 110px)); }
 }
 /* the swipe: the same speed as before over a wider stretch (200 px) */
 .hint-swipe .dot { animation: hint-swipe 3.2s ease-in-out infinite; }

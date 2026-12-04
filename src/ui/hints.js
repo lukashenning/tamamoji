@@ -1,5 +1,6 @@
 // Hints below the creature (not in the tutorial), in the tutorial's font and size: while it sleeps one
-// from assets/hints.md (D148), while a level-1 creature is awake one from assets/awake-hints.md (D157).
+// from assets/hints.md (D148), while a level-1 creature is awake one from assets/awake-hints.md (D157),
+// the first after 7 s without any touch or key, gone at the next one (D158).
 // Every 10 s another one, picked at random (none comes back before 10 others have been shown, D153),
 // with a slow fade between them. A long hint gets a smaller font (down to 16 px) so it ends above a line
 // (the screen's bottom while it sleeps, the keyboard's top while it is awake).
@@ -31,9 +32,11 @@ export function parseHints(md, lang) {
  * @param {() => number} limit    the hint must end above this (px from the window's top)
  * @param {string} file           the hints file (assets/hints.md, assets/awake-hints.md)
  * @param {string} key            where the last hints shown are kept on the device
- * @returns {(on: boolean) => void}  on / off
+ * @param {number} first          ms before the first one shows
+ * @returns {((on: boolean) => void) & { restart: () => void }}  on / off; restart(): the shown hint
+ *   fades out and the first one comes again after `first` ms (if on)
  */
-export function buildHints(wrap, stage, limit, file, key) {
+export function buildHints(wrap, stage, limit, file, key, first = FIRST_MS) {
   const el = document.createElement('div');
   el.className = 'tut-text sleep-hint';
   el.setAttribute('aria-live', 'polite');
@@ -91,13 +94,19 @@ export function buildHints(wrap, stage, limit, file, key) {
 
   addEventListener('resize', () => on && el.classList.contains('shown') && fit());
 
-  return function set(want) {
+  function set(want) {
     if (want === on) return;
     on = want;
     clearTimeout(timer);
     el.classList.remove('shown');
-    if (on) timer = setTimeout(next, FIRST_MS);
+    if (on) timer = setTimeout(next, first);
+  }
+  set.restart = () => {
+    if (!on) return;
+    on = false;
+    set(true);
   };
+  return set;
 }
 
 async function load(file) {

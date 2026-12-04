@@ -452,3 +452,9 @@ end above). "etwas Unpassendes", "etwas Schönes oder Lustiges" capitalised in t
 tutorial step 6 each dot has a label above it, the size of "Schalte den Ton ein!": "Loben" (green, on
 the egg), "Zuhören" (blue, beside it), "Schimpfen" (red, the swipe; the label stays still), moved
 sideways if it would leave the screen (copy `tutorial.praise`, `tutorial.listen`, `tutorial.scold`).
+
+D158: the awake hints wait for a pause. The first one shows after 7 s without a touch or key press
+(anywhere on the page) while the level-1 creature is awake; the next touch or key fades it out, and
+after another 7 s without one a new hint comes. While the player stays idle they change every 10 s as
+before (`restart()` in `src/ui/hints.js`). The step-6 labels take their dot's colour (green, blue, red),
+and the swipe's label moves and fades with its dot.

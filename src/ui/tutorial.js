@@ -205,7 +205,7 @@ export function buildTutorial(state, ui) {
 
   /** A dot's label: moved sideways so it stays on the screen (the blue dot is near its right edge). */
   function keepOnScreen(label) {
-    if (!label) return;
+    if (!label || label.parentElement.dataset.kind === 'swipe') return; // that one moves, within the screen
     label.style.marginLeft = '';
     const st = ui.stage.getBoundingClientRect();
     const r = label.getBoundingClientRect();

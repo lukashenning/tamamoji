@@ -450,9 +450,14 @@ let nextCloudBirth = 0;
 
 /**
  * Hints below it (src/ui/hints.js): while it sleeps (D148), ending above the screen's bottom; while a
- * level-1 creature is awake (D157), ending above the keyboard's top (where it is once it has slid in).
+ * level-1 creature is awake (D157), ending above the keyboard's top (where it is once it has slid in),
+ * only after 7 s without a touch or key: any touch or key fades it out and starts the 7 s again (D158).
  * On / off; each made on first use.
  */
+const AWAKE_IDLE_MS = 7000;
+const awakeActivity = () => awakeHintsSet?.restart();
+addEventListener('pointerdown', awakeActivity, true);
+addEventListener('keydown', awakeActivity, true);
 let sleepHintsSet = null;
 let awakeHintsSet = null;
 const hintArgs = () => [document.querySelector('.creature-wrap'), document.querySelector('.stage')];
@@ -468,6 +473,7 @@ function awakeHints(on) {
     () => kbWrap.getBoundingClientRect().bottom - kbWrap.firstElementChild.offsetHeight,
     'assets/awake-hints.md',
     'tamamoji.awakeHintsShown',
+    AWAKE_IDLE_MS,
   );
   awakeHintsSet(on);
 }
