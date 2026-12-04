@@ -268,7 +268,7 @@ export function buildTutorial(state, ui) {
         save();
       }
       drawEgg(art.cracks[state.crack % art.cracks.length]);
-    } else drawEgg(art.eggs[state.order[state.step % state.order.length] % art.eggs.length]);
+    } else drawEgg(art.eggs[eggNow() % art.eggs.length]);
     egg.classList.toggle('asleep', !!step.asleep);
     egg.classList.toggle('hatching', !!step.hatching);
     if (step.asleep) clearRow(); // a new session after sleep, as in the game
@@ -339,6 +339,9 @@ export function buildTutorial(state, ui) {
     save();
   }
 
+  /** The egg drawing shown now: the step's own, or the one its last answer in step 6 changed it to. */
+  const eggNow = () => state.egg ?? state.order[state.step % state.order.length];
+
   function advance() {
     busy = true;
     setTimeout(() => {
@@ -347,6 +350,7 @@ export function buildTutorial(state, ui) {
       state.step++;
       state.done = [];
       delete state.said;
+      delete state.egg;
       save();
       show(true);
     }, 650);
@@ -378,6 +382,11 @@ export function buildTutorial(state, ui) {
       return void setTimeout(() => {
         if (ended) return;
         const tok = DREAMS[Math.floor(Math.random() * DREAMS.length)];
+        // with each answer the egg turns into another of its drawings (D155; kept after a reload)
+        const others = state.order.filter((i) => i % art.eggs.length !== eggNow() % art.eggs.length);
+        state.egg = others[Math.floor(Math.random() * others.length)];
+        save();
+        drawEgg(art.eggs[state.egg % art.eggs.length]);
         addSign(tok, false);
         ui.melody(tok, DEFAULT_VOICE, CREATURE_VOLUME);
         busy = false;

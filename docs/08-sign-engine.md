@@ -284,7 +284,8 @@ at the same step. Each step accepts only its own input (tap on the egg = ✓, ta
    nothing here, D147).
 6. "Dein Tamamoji lernt auch, wenn du es … lobst …" — it answers your second emoji with one of 🥚 ⏲️ 🐣 🍳
    (random, kept after a reload; D154); no keyboard; all three hints at once, each
-   disappears when done; the egg answers each of your signs with one of 🥚 ⏲️ 🐣 🍳; all three go on.
+   disappears when done; the egg answers each of your signs with one of 🥚 ⏲️ 🐣 🍳 and turns into another
+   of its drawings each time (D155); all three go on.
 7. "Wenn es müde ist, schläft das Tamamoji einfach ein. …" — it sleeps (night sky, a few clouds,
    dreams of 🥚 ⏲️ 🐣 🍳 with dream sounds); tap the egg to wake it.
 8. "Nanu? Es schlüpft!" — the egg cracks (one cracking drawing, wobbling); it takes no input and
@@ -427,3 +428,10 @@ are dropped instead of being saved up and sounding all at once later. Side effec
 D153: the menu has no ✗ (shorter sheet) and a QR code of the game's link next to "Freunde einladen";
 the speaker button is always shown and mutes all sound, with a blip when tapped; sleep hints don't
 repeat within 10; new tutorial copy for all 8 steps (the user's texts; bold on the instructions).
+
+D155: home-screen icon. The user's egg drawing (`art/icon/egg.png`) on a white tile, placed as in
+their reference (the 636 px drawing in an 824 px tile: the egg fills ~71% of the height), built by
+`swift scripts/build_icons.swift` into `assets/icons/` (180 px apple-touch-icon for iPhone and iPad,
+192 and 512 px in manifest.json for Android, also as maskable: the egg stays inside the round safe
+zone). In tutorial step 6 the egg changes to another drawing with each answer.
+
