@@ -53,10 +53,11 @@ export function buildHints(wrap, stage, limit, file, key, first = FIRST_MS) {
   } catch {}
   let on = false;
   let timer = 0;
+  let due = false; // a hint's turn came before the file had arrived: it shows once it is here
   load(file).then((text) => {
     md = text;
     hints = parseHints(md, language());
-    if (on && !el.classList.contains('shown')) next();
+    if (on && due) next();
   });
   onLanguage(() => {
     hints = parseHints(md, language());
@@ -73,6 +74,7 @@ export function buildHints(wrap, stage, limit, file, key, first = FIRST_MS) {
 
   function next() {
     clearTimeout(timer);
+    due = on && !hints.length;
     if (!on || !hints.length) return;
     // remembered by their text, so adding hints to the file doesn't mix them up
     recent = recent.filter((h) => hints.includes(h));
@@ -97,6 +99,7 @@ export function buildHints(wrap, stage, limit, file, key, first = FIRST_MS) {
   function set(want) {
     if (want === on) return;
     on = want;
+    due = false;
     clearTimeout(timer);
     el.classList.remove('shown');
     if (on) timer = setTimeout(next, first);

@@ -458,3 +458,9 @@ D158: the awake hints wait for a pause. The first one shows after 7 s without a 
 after another 7 s without one a new hint comes. While the player stays idle they change every 10 s as
 before (`restart()` in `src/ui/hints.js`). The step-6 labels take their dot's colour (green, blue, red),
 and the swipe's label moves and fades with its dot.
+
+D159: fix. When the hints file arrived after the hints had been switched on (the first time on
+startup, after a reload or on waking), a hint showed at once; now a hint only shows when its turn has
+come (if the file is still loading then, as soon as it is there). The awake hints' 7 s start only when
+the creature can be seen: once the loading screen goes and while the page is in view (a hidden page
+turns them off, and coming back starts the 7 s again).

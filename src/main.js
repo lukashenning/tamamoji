@@ -401,7 +401,8 @@ function render() {
   }
 
   sleepHints(!m.awake && !s.waking); // hints below it while it sleeps (D148)
-  awakeHints(m.awake && Math.round(m.shownLevel()) <= 1); // … and while a level-1 creature is awake (D157)
+  // … and while a level-1 creature is awake and seen (loading screen gone, page in view; D157, D159)
+  awakeHints(m.awake && Math.round(m.shownLevel()) <= 1 && booted && !document.hidden);
   setDreaming(!m.awake && !s.waking); // waking cuts the dream sounds off at once; falling asleep opens them (unless muted)
 
   // keyboard: most recent emojis | the hour's random set (✅ ❌ ❓ are gestures, not keys).
@@ -452,9 +453,11 @@ let nextCloudBirth = 0;
  * Hints below it (src/ui/hints.js): while it sleeps (D148), ending above the screen's bottom; while a
  * level-1 creature is awake (D157), ending above the keyboard's top (where it is once it has slid in),
  * only after 7 s without a touch or key: any touch or key fades it out and starts the 7 s again (D158).
+ * The 7 s start when the awake creature can be seen: the loading screen gone, the page in view (D159).
  * On / off; each made on first use.
  */
 const AWAKE_IDLE_MS = 7000;
+let booted = false; // the loading screen has gone: the creature can be seen (set in endBoot)
 const awakeActivity = () => awakeHintsSet?.restart();
 addEventListener('pointerdown', awakeActivity, true);
 addEventListener('keydown', awakeActivity, true);
@@ -942,6 +945,7 @@ Promise.all([look.ready, s.tut?.ready]).then(() => {
 });
 
 function endBoot() {
+  booted = true;
   const boot = document.getElementById('boot');
   const logo = document.getElementById('boot-logo');
   const mark = document.querySelector('.logo-mark');
