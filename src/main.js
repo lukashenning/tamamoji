@@ -656,7 +656,19 @@ function hatch() {
 
 // ── panel handlers ──
 let replayTimer = null;
+let labLookCount = 0;
 const handlers = {
+  // lab panel (D162): re-calculate the look as at a complexity measurement, with a top 10 typed in
+  // (not saved: a reload rebuilds the look from the history)
+  labLook(toks) {
+    if (!s.mind) return null;
+    const r = s.mind.changeLook(s.clock.now() + ++labLookCount, toks);
+    render();
+    return r;
+  },
+  labTop() {
+    return s.mind ? s.mind.topSigns().slice(0, 10).map((r) => r.tok) : [];
+  },
   setWarp(w) {
     s.clock.tick();
     s.clock.warp = w;
@@ -887,9 +899,9 @@ const palette = buildPalette(document.getElementById('palette'), {
 gestures(document.querySelector('.stage'), el.creature);
 const updatePanel = buildPanel(document.getElementById('panel'), handlers);
 // game only, without the lab panel: always on phones and tablets (touch, no mouse) and very narrow
-// windows; on desktop, Escape switches between the game alone (whole window) and game + lab panel
+// windows; on desktop too until Shift+Escape brings the lab panel up (and takes it away again; D162)
 const touchDevice = matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)');
-let desktopGameOnly = false;
+let desktopGameOnly = true;
 const gameOnly = () => touchDevice.matches || desktopGameOnly;
 function applyLayout() {
   document.documentElement.classList.toggle('game-only', gameOnly());
@@ -907,7 +919,7 @@ document.addEventListener('touchmove', (e) => gameOnly() && e.cancelable && e.pr
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (menu.isOpen()) return void menu.hide(); // Escape closes the menu first
-  if (touchDevice.matches) return;
+  if (!e.shiftKey || touchDevice.matches) return;
   desktopGameOnly = !desktopGameOnly;
   applyLayout();
   if (!gameOnly() && s.mind) updatePanel(s);

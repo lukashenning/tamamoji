@@ -258,6 +258,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .controls button:hover { background: #f1ece6; }
 .controls button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .controls button.danger { color: #b0413e; }
+.controls .top-set { flex: 1; min-width: 180px; font-size: 15px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.controls .top-note { flex-basis: 100%; padding-left: 70px; }
+.controls .top-note sup, .panel sup { font-size: 9px; }
 .controls .note { color: var(--dim); }
 .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; align-items: center; }
 .sliders label { display: grid; grid-template-columns: 1fr 120px 36px; align-items: center; gap: 8px; }

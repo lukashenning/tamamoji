@@ -602,20 +602,26 @@ export class Mind {
    * don't style their own part already, one is picked at random and gives its own part (partOf, fixed
    * per emoji) its style and colour, also a part not shown yet at its level (it shows once that part
    * appears). Random, but from the seed: replaying the history gives the same look.
+   * `given`: a top 10 to use instead of its own (the lab panel's, D162). Returns { rose, tok, part }.
    */
-  changeLook(t) {
-    const top = this.topSigns()
-      .slice(0, 10)
-      .map((r) => r.tok);
+  changeLook(t, given = null) {
+    const top = (
+      given ||
+      this.topSigns()
+        .slice(0, 10)
+        .map((r) => r.tok)
+    ).slice(0, 10);
     const rose = top.filter((tok, rank) => {
       const before = this.lookTop.indexOf(tok);
       return (before < 0 || rank < before) && this.appearance[partOf(tok)] !== tok;
     });
+    let tok = null;
     if (rose.length) {
-      const tok = rose[Math.floor(rngFor(this.seed, 'look', t)() * rose.length)];
+      tok = rose[Math.floor(rngFor(this.seed, 'look', t)() * rose.length)];
       this.appearance[partOf(tok)] = tok;
     }
     this.lookTop = top;
+    return { rose, tok, part: tok && partOf(tok) };
   }
 
   /** Its look as parts with their signs: [{ seat: part name, tok }]. */

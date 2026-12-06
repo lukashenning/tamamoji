@@ -78,8 +78,9 @@
       #boot.leaving { pointer-events: none; }
     </style>
     <script>
-      // the phone layout before anything is drawn (nothing jumps at the first paint)
-      if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) document.documentElement.classList.add('game-only');
+      // the game alone before anything is drawn (nothing jumps at the first paint): the lab panel only
+      // comes up with Shift+Escape on desktop (D162)
+      document.documentElement.classList.add('game-only');
     </script>
   </head>
   <body>
@@ -130,7 +131,7 @@
       // creature is ready. The phone layout is chosen here already (main.js keeps it up to date).
       (function () {
         var html = document.documentElement;
-        if (matchMedia('(hover: none) and (pointer: coarse), (max-width: 700px)').matches) html.classList.add('game-only');
+        html.classList.add('game-only');
         var box = document.getElementById('boot-logo');
         // the loading text in the chosen language, from the copy file (assets/copy.md, D128): picked in
         // the menu, else the device's, else the file's fallback (as src/ui/copy.js, D156)

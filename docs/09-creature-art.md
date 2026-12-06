@@ -148,7 +148,8 @@ is position 3, so ✓ is 1121111.)
 3. `python3 scripts/build_parts.py` collects the SVGs into what the game loads:
    `assets/parts/parts.json` (frame, and per part its styles with the path data of each variant).
    The game fills the paths in the sign's colour, sharp at any size and screen density.
-4. Check in the game (lab panel: level buttons; the parts table shows style, colour, variant), then
+4. Check in the game (lab panel, Shift+Escape on desktop: level buttons; the parts table shows style,
+   colour, variant; the "top 10" row re-calculates the look with a top 10 you type in, D162), then
    commit the sheet, the extracted images and the built files together.
 
 Only the Python standard library and macOS's `sips` (for other image formats) are used.

@@ -6,7 +6,7 @@ import { SLEEP, WAKE, BIRTH, ENERGY } from '../core/tokens.js';
 import { melodyText, keyOf, KEY_NAMES } from '../core/melody.js';
 import { voiceFor, voiceText } from '../core/voice.js';
 import { soundOn } from './sound.js';
-import { PART_EMOJI, lookOf, partsShown, levelFor, moveText, inkColor } from '../core/look.js';
+import { PARTS, PART_EMOJI, lookOf, partsShown, partOf, levelFor, moveText, inkColor } from '../core/look.js';
 
 const pct = (x) => (x * 100).toFixed(0) + '%';
 const num = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '–');
@@ -18,6 +18,11 @@ const mmss = (ms) => {
 };
 const tokLabel = (t) => (t === SLEEP ? 'sleep' : t === WAKE ? 'wake' : t);
 const pill = (txt) => `<span class="pill">${txt}</span>`;
+// a sign with its own part's emoji (D161)
+const withPart = (t) => `${t}<sup>${PART_EMOJI[partOf(t)]}</sup>`;
+// the emojis typed into a field (whole emojis, also ones made of several characters)
+const emojisIn = (text) =>
+  [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(text)].map((x) => x.segment).filter((x) => /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(x));
 
 export function buildPanel(root, h) {
   root.innerHTML = `
@@ -46,6 +51,12 @@ export function buildPanel(root, h) {
         <input type="range" class="energy-set" min="0" max="100" step="1">
         <output class="energy-out"></output>
         <input type="file" accept="application/json,.json" hidden>
+      </div>
+      <div class="row"><b>top 10</b>
+        <input type="text" class="top-set" placeholder="up to 10 emojis, most used first" spellcheck="false">
+        <button data-act="top-now">its top 10 now</button>
+        <button data-act="top-look">re-calculate look</button>
+        <div class="top-note dim"></div>
       </div>
       <div class="sliders">
         ${SLIDERS.map(
@@ -88,7 +99,20 @@ export function buildPanel(root, h) {
     if (act === 'sound') h.toggleSound();
     if (act === 'hear') h.hearVoice();
     if (act === 'instruments') h.hearInstruments(showNote);
+    if (act === 'top-now') topIn.value = h.labTop().join(' ');
+    if (act === 'top-look') {
+      // as at a complexity measurement, but with this top 10 (D162)
+      const toks = emojisIn(topIn.value).slice(0, 10);
+      const r = h.labLook(toks);
+      if (!r) return;
+      topNote.innerHTML = r.tok
+        ? `new or risen: ${r.rose.map(withPart).join(' ')} → <b>${r.tok} restyles the ${PART_EMOJI[r.part]} ${PARTS[r.part]}</b>`
+        : `nothing new or risen (or each styles its own part already): look unchanged`;
+    }
   });
+  // the top-10 field: its top 10 to start with, then whatever you type (re-calculating keeps it)
+  const topIn = root.querySelector('.top-set');
+  const topNote = root.querySelector('.top-note');
   fileInput.addEventListener('change', async () => {
     if (fileInput.files[0]) showNote(await h.importCreature(fileInput.files[0]));
     fileInput.value = '';
@@ -123,6 +147,10 @@ export function buildPanel(root, h) {
 
   return function update(s) {
     syncControls(s);
+    if (!topIn.value && document.activeElement !== topIn && !topIn.dataset.filled) {
+      topIn.value = h.labTop().join(' ');
+      topIn.dataset.filled = '1';
+    }
     const m = s.mind;
     const p = s.params;
     const now = s.clock.now();
@@ -231,8 +259,9 @@ export function buildPanel(root, h) {
       <div><b>level ${lvl}</b> <span class="dim">(${p.levelOverride ? 'set in the panel; auto would be ' + m.level : 'auto'} · ${auto} · levels 2–5 from complexity ${p.levelAt.join(' / ')})</span></div>
       <div>pose now: <b>${moveText(m.pose)}</b>${lastC && m.moves.has(lastC) ? ` <span class="dim">· move of its sign ${lastC}: ${moveText(m.moves.get(lastC))} · ${m.moves.size} signs have moves</span>` : ''}</div>
       <div>top signs (its last ${p.outputWindow} outputs, ${m.outputs.length} so far): ${top || '–'}</div>
-      <h4>parts <span class="dim">(each part's sign: its seed signs at birth; when complexity is measured, every sign new in its top 10 restyles a random shown part; dim = not shown at this level)</span></h4>
+      <h4>parts <span class="dim">(each part's sign: its seed signs at birth; when complexity is measured, one sign new in or risen within its top 10, picked at random, restyles its own part; dim = not shown at this level)</span></h4>
       <table class="rules">${partRows}</table>
+      <div class="dim">top 10 at the last look change (each with its own part): ${m.lookTop.map(withPart).join(' ') || '–'}</div>
       <div class="dim">voice: ${voiceText(voiceFor(m.seats))}</div>
       ${lastC ? `<div class="dim">melody of its last sign ${lastC}: ${melodyText(lastC)} (${KEY_NAMES[keyOf(lastC)]} major)</div>` : ''}
     </section>`);

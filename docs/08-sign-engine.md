@@ -169,8 +169,8 @@ soft, hollow sound of your own (`PLAYER_VOICE`).
 
 **Layout.** On phones and tablets (touch, no mouse) and in windows narrower than 700 px, only the game
 is shown, filling the whole screen; the keys grow with the screen (8 across, keyboard at most ~45% of
-the height, 34–84 px). On desktop, **Escape** switches between the game alone (whole window) and
-game + lab panel.
+the height, 34–84 px). On desktop the game is alone too until **Shift+Escape** brings the lab panel
+up (and takes it away again; D162, before: Escape, with the panel shown at first).
 
 **Logo.** "TAMAGOJI" across the top of the game view; tapping it asks whether to start over with a new
 creature (the lab panel's reset button does it right away).
@@ -477,3 +477,12 @@ the signs in its top 10 that are new since the last measurement or have a better
 that don't style their own part already; one of them, picked at random (from its seed), gives its own
 part its style and colour, even a part not shown yet at its level (it shows once that part appears). So
 the look changes by at most one part per measurement. Existing creatures keep their look until then.
+
+D162: lab panel. Hidden by default everywhere; on desktop **Shift+Escape** shows and hides it (plain
+Escape only closes the menu). A new row **top 10**: a field with its top 10 (filled with its current
+one at first; "its top 10 now" fills it again), where you type up to 10 emojis, most used first; "re-
+calculate look" changes the look as at a complexity measurement, with that top 10 instead of its own
+(D161: one sign new in or risen within it, picked at random, restyles its own part) and says which
+signs were new or risen (each with its own part's emoji) and which part changed. The panel also shows
+the top 10 of the last look change. For trying things out only: nothing is saved, and a reload
+rebuilds the look from the history.
