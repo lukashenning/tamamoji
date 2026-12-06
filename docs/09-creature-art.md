@@ -19,11 +19,14 @@ There are **5 levels** (D81).
 
 - **Its look is kept as one sign per part** (D149, `mind.appearance`): each part shows that sign's
   style and colour. At birth these are its 7 seed signs. The look changes **only when complexity is
-  measured** (after a dream of 700+ signs): every sign that has entered its **top 10** since the last
-  measurement (its seed signs count as the first top 10) picks one part at random among the parts
-  shown at its level (after that measurement's level change) and gives it its style and colour. So a
-  level-2 creature with ☀️ new in its top 10 might get ☀️'s hat. Parts not shown yet keep their sign
-  until they appear. The random picks come from its seed, so replaying the history gives the same look.
+  measured** (after a dream of 700+ signs), and by **one part at most** (D161). Every emoji has its
+  own part, the same for every creature (`partOf`: the emoji list shuffled once and dealt round the 7
+  parts, ~233 each). The candidates are the signs that have entered its **top 10** since the last
+  measurement or **risen** in it (its seed signs count as the first top 10) and don't style their own
+  part already; one of them, picked at random, gives its own part its style and colour. If ☀️'s part
+  is the hat, ☀️ new in its top 10 can only ever restyle the hat. A part not shown yet at its level
+  takes the sign anyway and shows it once it appears. The random pick comes from its seed, so
+  replaying the history gives the same look. (D149, before: every new sign restyled a random shown part.)
 - "Top" = most used in its last 500 awake outputs (D114). Before D149 the top 7 drove the parts by rank
   after every sleep.
 - **Level** comes from complexity (docs/08), checked at each measurement; it grows or shrinks towards

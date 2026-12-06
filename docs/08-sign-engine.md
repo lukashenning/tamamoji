@@ -198,9 +198,9 @@ the history like everything else. Not used for anything else yet.
 - Its signs are ranked by how often it used them in its **last 500 outputs** (awake real signs,
   minus taken-back ones; ties → the more recently used).
 - **Its look** (D149) is kept as one sign per part (eyes, hat, mouth, legs, arms, nose, object), its seed
-  signs at birth. It changes only when complexity is measured: every sign new in its top 10 since the
-  last measurement restyles one random part shown at its level. Its level decides how many parts are
-  shown. Each sign has its own **move** (which variant each part shows when it says that sign).
+  signs at birth. It changes only when complexity is measured, by one part at most (D161): one sign
+  new in or risen within its top 10 since the last measurement, picked at random, restyles its own
+  part (every emoji has a fixed part). Its level decides how many parts are shown. Each sign has its own **move** (which variant each part shows when it says that sign).
   Details: **docs/09-creature-art.md**.
 - Its top 7 (recomputed at birth and after each sleep) are its familiar signs and give its **voice**:
   a blend of their synth settings, weighted by their usage (unchanged by D149).
@@ -469,3 +469,11 @@ D160: tutorial step 6. A gesture already done in this step is not taken again: n
 answer from the egg. Once only the swipe is left (also after a reload), 5 s without it fade the step's
 text over to "Wische von links nach rechts über den Bildschirm." (copy `tutorial.6.swipe`); if the
 egg glides for the shorter text, the swipe's dot follows it.
+
+D161: which part changes. Every emoji has its own part, the same for every creature (`partOf` in
+`src/core/look.js`: the emoji list shuffled once and dealt round eyes, hat, mouth, legs, arms, nose,
+object, so each has ~233 emojis from every category). At each complexity measurement the candidates are
+the signs in its top 10 that are new since the last measurement or have a better rank than then, and
+that don't style their own part already; one of them, picked at random (from its seed), gives its own
+part its style and colour, even a part not shown yet at its level (it shows once that part appears). So
+the look changes by at most one part per measurement. Existing creatures keep their look until then.

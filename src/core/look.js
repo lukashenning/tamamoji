@@ -1,7 +1,8 @@
 // The creature's look (D77, D149): it is made of up to 7 parts, each with the style and colour of one sign.
 //
 //  - Its look is kept as one sign per part (mind.appearance): its seed signs at birth; each time
-//    complexity is measured, every sign new in its top 10 gives a random shown part its style.
+//    complexity is measured, one sign new in or risen within its top 10 (picked at random) gives its
+//    own part its style (D161). Every emoji has a fixed part (partOf), the same for every creature.
 //  - Level 1–5 from complexity: level L shows the first L + 2 parts (level 1: eyes, hat, mouth;
 //    then legs, arms, nose, object).
 //  - Each sign maps to one style + colour per part (the same for every creature), spread over the whole
@@ -62,6 +63,22 @@ function shufflesFor(part, n) {
   }
   return SHUFFLES.get(key);
 }
+
+// every emoji's own part (D161): the emoji list shuffled once and dealt round the 7 parts, so each part
+// has the same number of emojis (±1), from every category; the same for every creature
+const PART_OF = new Map();
+{
+  const rng = mulberry32(hashString('look:partOf'));
+  const order = ALL.slice();
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  order.forEach((tok, i) => PART_OF.set(tok, i % PARTS.length));
+}
+
+/** The part a sign styles when it changes the look (index into PARTS; signs outside the list: by hash). */
+export const partOf = (tok) => PART_OF.get(tok) ?? hashString('look:partOf:' + tok) % PARTS.length;
 
 /**
  * A sign's style and colour for a part that has `styles` styles (D149). Going through the emoji list

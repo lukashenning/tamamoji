@@ -6,7 +6,7 @@ import { YES, NO, ASK, SLEEP, WAKE, BIRTH, ENERGY, LEGACY, isElemental } from '.
 import { measureComplexity } from './complexity.js';
 import { rngFor, sample, pick, hashString } from './rng.js';
 import { makeCharacter, ALL } from './emojiIndex.js';
-import { PARTS, DEFAULT_POSE, SLEEP_POSE, SPECIAL_POSE, MAX_LEVEL, OBJECT_SPOTS, levelFor, partsShown, randomMove, mutateMove } from './look.js';
+import { PARTS, DEFAULT_POSE, SLEEP_POSE, SPECIAL_POSE, MAX_LEVEL, OBJECT_SPOTS, levelFor, partOf, randomMove, mutateMove } from './look.js';
 import { hourlySet } from './keyboard.js';
 import { Assoc, strength } from './assoc.js';
 
@@ -597,17 +597,24 @@ export class Mind {
   }
 
   /**
-   * Its look changes (D149) only when complexity is measured: each sign that has entered its top 10
-   * since the last time gives one part, picked at random among the parts shown at its level, that
-   * sign's style and colour. Random, but from the seed: replaying the history gives the same look.
+   * Its look changes (D149) only when complexity is measured, by one part at most (D161): among the
+   * signs that have entered its top 10 since the last time or risen in it (a better rank than then), and
+   * don't style their own part already, one is picked at random and gives its own part (partOf, fixed
+   * per emoji) its style and colour, also a part not shown yet at its level (it shows once that part
+   * appears). Random, but from the seed: replaying the history gives the same look.
    */
   changeLook(t) {
     const top = this.topSigns()
       .slice(0, 10)
       .map((r) => r.tok);
-    const rng = rngFor(this.seed, 'look', t);
-    const shown = partsShown(this.level);
-    for (const tok of top) if (!this.lookTop.includes(tok)) this.appearance[Math.floor(rng() * shown)] = tok;
+    const rose = top.filter((tok, rank) => {
+      const before = this.lookTop.indexOf(tok);
+      return (before < 0 || rank < before) && this.appearance[partOf(tok)] !== tok;
+    });
+    if (rose.length) {
+      const tok = rose[Math.floor(rngFor(this.seed, 'look', t)() * rose.length)];
+      this.appearance[partOf(tok)] = tok;
+    }
     this.lookTop = top;
   }
 
