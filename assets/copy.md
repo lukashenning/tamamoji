@@ -212,6 +212,13 @@ Dein Tamamoji lernt auch, wenn du es für Verhalten lobst, zurechtweist oder ihm
 ### en
 Your Tamamoji also learns when you praise or scold its behaviour, or simply listen to it. **Give it a try**!
 
+## tutorial.6.swipe
+> Tutorial step 6: replaces its text when only the swipe is left and 5 seconds have passed without it.
+### de
+Wische von links nach rechts über den Bildschirm.
+### en
+Swipe across the screen from left to right.
+
 ## tutorial.praise
 > Tutorial step 6: a little label above the green dot on the egg (tap the egg), the size of "Schalte den Ton ein!".
 ### de

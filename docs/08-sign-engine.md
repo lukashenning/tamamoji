@@ -464,3 +464,8 @@ startup, after a reload or on waking), a hint showed at once; now a hint only sh
 come (if the file is still loading then, as soon as it is there). The awake hints' 7 s start only when
 the creature can be seen: once the loading screen goes and while the page is in view (a hidden page
 turns them off, and coming back starts the 7 s again).
+
+D160: tutorial step 6. A gesture already done in this step is not taken again: no sign of yours, no
+answer from the egg. Once only the swipe is left (also after a reload), 5 s without it fade the step's
+text over to "Wische von links nach rechts über den Bildschirm." (copy `tutorial.6.swipe`); if the
+egg glides for the shorter text, the swipe's dot follows it.

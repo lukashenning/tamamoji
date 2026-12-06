@@ -61,6 +61,7 @@ const STEPS = [
     says: DREAMS, // it answers your second emoji with one of its signs (picked at random, then kept; D154)
     fed: true, // your second emoji is shown before it
     hints: ['egg', 'beside', 'swipe'],
+    swipeText: 'tutorial.6.swipe', // shown instead after 5 s with only the swipe left (D160)
     labels: true, // each dot with its label above it: Loben, Zuhören, Schimpfen (D157)
     all: true, // each once, in any order
   },
@@ -130,6 +131,8 @@ export function buildTutorial(state, ui) {
   let hintTimer = 0;
   let hatchTimer = 0;
   let dreamTimer = 0;
+  let swipeTimer = 0;
+  let textKey = null; // the step's text shown now (its own, or step 6's swipe text)
   const color = inkColor(GBC1[state.color % GBC1.length]);
   const ready = loadEggs().then((a) => (art = a));
 
@@ -271,6 +274,8 @@ export function buildTutorial(state, ui) {
     clearTimeout(hintTimer);
     clearTimeout(hatchTimer);
     clearInterval(dreamTimer);
+    clearTimeout(swipeTimer);
+    textKey = step.text;
     const hadText = text.classList.contains('shown');
     text.classList.remove('shown');
     soundNote.classList.remove('shown');
@@ -320,7 +325,7 @@ export function buildTutorial(state, ui) {
         ui.keyboard(keys, state.keys);
         const turnsNight = !!step.asleep !== night;
         setNight(!!step.asleep);
-        text.innerHTML = tHTML(step.text);
+        text.innerHTML = tHTML(textKey);
         const moved = fit();
         // the text appears once the screen has settled: the night (2.5 s), the keyboard or the egg's glide (1.6 s)
         textTimer = setTimeout(
@@ -329,6 +334,7 @@ export function buildTutorial(state, ui) {
             soundNote.classList.toggle('shown', state.step === 0 && soundNote.style.display !== 'none');
             // the hints come a while after the text (1 s)
             hintTimer = setTimeout(() => showHints(step.hints, step.labels), 1000);
+            waitForSwipe();
             // the last step: it hatches by itself, 5 s after the text (the creature takes the egg's place)
             if (step.hatching) hatchTimer = setTimeout(() => !ended && !busy && ((busy = true), ui.hatch()), 5000);
           },
@@ -353,6 +359,31 @@ export function buildTutorial(state, ui) {
     save();
   }
 
+  /** Step 6 with only the swipe left (D160). */
+  function onlySwipeLeft() {
+    const step = STEPS[state.step];
+    return !!step.swipeText && step.hints.filter((k) => !state.done.includes(k)).join() === 'swipe';
+  }
+
+  /** In step 6, once only the swipe is left: after 5 s without it, the text tells how to swipe (D160). */
+  function waitForSwipe() {
+    clearTimeout(swipeTimer);
+    if (!onlySwipeLeft() || textKey === STEPS[state.step].swipeText) return;
+    swipeTimer = setTimeout(() => {
+      if (ended || busy || !onlySwipeLeft()) return;
+      textKey = STEPS[state.step].swipeText;
+      text.classList.remove('shown'); // fades out, then in with the new text
+      textTimer = setTimeout(() => {
+        if (ended) return;
+        text.innerHTML = tHTML(textKey);
+        const moved = fit();
+        text.classList.add('shown');
+        // the egg may glide (shorter text): the swipe's dot follows once it is there
+        if (moved) hintTimer = setTimeout(() => showHints(STEPS[state.step].hints, STEPS[state.step].labels), 1700);
+      }, 380);
+    }, 5000);
+  }
+
   /** The egg drawing shown now: the step's own, or the one its last answer in step 6 changed it to. */
   const eggNow = () => state.egg ?? state.order[state.step % state.order.length];
 
@@ -374,6 +405,7 @@ export function buildTutorial(state, ui) {
   function input(kind, tok) {
     const step = STEPS[state.step];
     if (!begun || busy || !art || !step.accept.includes(kind)) return;
+    if (step.all && state.done.includes(kind)) return; // done already in this step: not taken again (D160)
     soundNote.style.display = 'none'; // gone at once (it would overlap your ✓)
     // your sign, shown and played as in the game (waking it counts as your ❓, as in the game)
     const sign = step.asleep ? ASK : SOUND[kind];
@@ -387,7 +419,7 @@ export function buildTutorial(state, ui) {
       save();
     }
     if (step.all) {
-      if (!state.done.includes(kind)) state.done.push(kind);
+      state.done.push(kind);
       save();
       hintLayer.querySelector(`[data-kind="${kind}"]`)?.classList.add('gone');
       // it answers each of your signs with one of its own (🥚 ⏲️ 🐣 🍳), as in the game
@@ -406,8 +438,9 @@ export function buildTutorial(state, ui) {
         busy = false;
         if (last) {
           clearTimeout(hintTimer);
+          clearTimeout(swipeTimer);
           advance();
-        }
+        } else waitForSwipe();
       }, 900);
     }
     hintLayer.querySelectorAll('.hint').forEach((h) => h.classList.add('gone'));
@@ -433,6 +466,7 @@ export function buildTutorial(state, ui) {
     clearTimeout(hintTimer);
     clearTimeout(hatchTimer);
     clearInterval(dreamTimer);
+    clearTimeout(swipeTimer);
     phone.classList.remove('tutorial');
     wrap.style.transform = signs.style.transform = '';
     text.remove();
@@ -454,7 +488,7 @@ export function buildTutorial(state, ui) {
     soundNote.querySelector('span').innerHTML = tHTML('tutorial.sound');
     hintLayer.querySelectorAll('.hint-label').forEach(keepOnScreen); // their texts are new (data-copy)
     if (text.innerHTML) {
-      text.innerHTML = tHTML(STEPS[state.step].text);
+      text.innerHTML = tHTML(textKey || STEPS[state.step].text);
       onResize();
     }
   });
