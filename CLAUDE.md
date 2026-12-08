@@ -21,7 +21,7 @@ sheets → `scripts/extract_parts.py` (traced to SVG in `art/parts/`) → `scrip
 `assets/parts/parts.json`; 25 styles per part (D122). ✅ ❌ ❓ are shown as the user's drawings, a random one of 7 each time (D117, `scripts/extract_signs.py`). The logo is the user's drawing too (D118, `scripts/extract_logo.py`). While it sleeps, random hints from `assets/hints.md` show below it (D148), and while a level-1 creature is awake, hints from `assets/awake-hints.md` after 7 s without input (D157, D158); a speaker button (always shown) mutes all sound, and the menu shows a QR code of the game's link (D153); leaving the game turns the sound off, and it shows "Ton einschalten" when opened again (D154). UI: tap creature ✓,
 tap around ❓, swipe sideways ✗, sign row above its head, night sky and clouds while asleep; phones/tablets game-only,
 the lab panel is hidden until Shift+Escape on desktop, and can re-calculate the look from a typed top 10 (D71, D162). **Tutorial** (D126, docs/08): a new creature starts as an egg that teaches the game in 8 steps
-(`src/ui/tutorial.js`, eggs from `scripts/extract_eggs.py`); the creature is made only when it hatches. **Mic mode** (D108, docs/08): heard melodies become signs, two devices talk;
+(`src/ui/tutorial.js`, eggs from `scripts/extract_eggs.py`); the creature is made only when it hatches. **Mic mode** (D108, docs/08): heard melodies become signs, two devices talk, it calls ❓ after 2–10 s of quiet (D163); the game also runs offline from the service worker's kept copy (D163);
 unique melodies, listener in `src/core/hearing.js`, check `jsc -m tests/hearing.js` (~100 s). Browser storage `tamamoji.creature` (`src/ui/migrate.js` copies the data saved under the old
 `tamagoji.*` names once, D115). Rule checks over simulated play: `jsc -m tests/play.js` (40 creatures ×
 1500 steps, ~7 s); proximity vs sequence learning: `jsc -m tests/proximity.js` (~10 s). `sim/` is
@@ -100,8 +100,8 @@ back without being asked. Prefer tuning existing parameters.
 ## Stack (D32)
 
 Plain JavaScript ES modules, no build step · vanilla DOM · hand-written tiny neural net · tests on
-JavaScriptCore. A small service worker (`sw.js`) always loads the newest files (network first,
-offline fallback). TypeScript + Vite later, once Node is available.
+JavaScriptCore. A small service worker (`sw.js`) always loads the newest files (network first;
+its kept copy of the whole game when offline or after 5 s without an answer, D163). TypeScript + Vite later, once Node is available.
 Manual testing via the test panel; headless bot players maybe later (D25).
 Local server: `python3 scripts/serve.py` (this Mac only) or `python3 scripts/serve.py 5173 --lan`
 (also from a phone on the same Wi-Fi; launch config `tamagoji-phone`).

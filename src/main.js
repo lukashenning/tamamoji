@@ -192,7 +192,7 @@ function tick() {
         append({ t: now, who: 'C', tok: ASK });
         playMelody(ASK, voiceFor(m.seats), CREATURE_VOLUME);
       }
-      s.callAfter = 5000 + Math.random() * 5000;
+      s.callAfter = 2000 + Math.random() * 8000;
     } else if (m.turn === 'C') {
       if (s.replyAt === null) s.replyAt = now + rand(s.params.replyDelaySec) * 1000;
       if (now >= s.replyAt) {
@@ -801,7 +801,7 @@ async function setMic(on) {
   if (on === !!s.mic || (on && s.tut)) return; // no mic mode in the tutorial (nothing to listen yet)
   s.mic = on;
   s.micSince = s.clock.now();
-  s.callAfter = 5000 + Math.random() * 5000;
+  s.callAfter = 2000 + Math.random() * 8000;
   document.querySelector('.kb-inner').classList.toggle('mic', on);
   micPanel.hidden = !on;
   if (on) {
@@ -885,11 +885,22 @@ addEventListener('pagehide', leave);
 addEventListener('pageshow', (e) => e.persisted && showSoundHint());
 
 // ── start ──
-// always the newest files (see sw.js); also lets the game start without a connection. Only on the
-// real site (https): on the local dev server it would quietly show an old copy when the server is off.
-if ('serviceWorker' in navigator) {
-  if (location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  else navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+// always the newest files (see sw.js); also keeps a copy of all of them, so the game starts without a
+// connection, or when the server takes over 5 s (D163). Only on the real site (https), in the app and in
+// the browser alike: on the local dev server it would quietly show an old copy when the server is off.
+const offline = 'serviceWorker' in navigator && location.protocol === 'https:';
+if (offline) navigator.serviceWorker.register('sw.js').catch(() => {});
+else navigator.serviceWorker?.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+// files the game only loads later (or the browser itself), kept too
+const KEEP_TOO = ['./', 'index.html', 'manifest.json', 'assets/eggs.json', 'assets/hints.md', 'assets/awake-hints.md',
+  'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/apple-touch-icon.png'];
+/** Once it runs: tells the service worker all the game's files, so it keeps the ones it hasn't yet. */
+function keepOffline() {
+  if (!offline) return;
+  const loaded = performance.getEntriesByType('resource').map((r) => r.name.split('#')[0]);
+  const urls = [...new Set([...KEEP_TOO, ...loaded])].map((u) => new URL(u, location.href))
+    .filter((u) => u.origin === location.origin).map((u) => u.href);
+  navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'keep', urls })).catch(() => {});
 }
 const look = buildCreature(el.creature);
 s.styleCount = look.styleCount;
@@ -958,6 +969,7 @@ Promise.all([look.ready, s.tut?.ready]).then(() => {
 
 function endBoot() {
   booted = true;
+  setTimeout(keepOffline, 3000); // once the first files are in
   const boot = document.getElementById('boot');
   const logo = document.getElementById('boot-logo');
   const mark = document.querySelector('.logo-mark');

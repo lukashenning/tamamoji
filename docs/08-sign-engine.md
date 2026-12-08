@@ -234,7 +234,7 @@ mode.
   ignored. Heard signs are ignored while it sleeps. A sign heard while it is about to answer (or
   playing) is kept for up to 4 s and taken as soon as it is ready (D116).
 - A melody that was heard (3+ notes) but couldn't be read shows a small grey **?** in the mic panel.
-- **Calling out:** in mic mode, after 5–10 s with nothing said, it says ❓, so creatures nearby hear it
+- **Calling out:** in mic mode, after 2–10 s with nothing said, it says ❓ (D163; before 5–10 s), so creatures nearby hear it
   and answer; two devices in mic mode keep a dialogue going by themselves.
 - Switching mic mode on **wakes it** if it sleeps. In mic mode the sign row above its head shows only
   the newest sign (D111).
@@ -486,3 +486,14 @@ calculate look" changes the look as at a complexity measurement, with that top 1
 signs were new or risen (each with its own part's emoji) and which part changed. The panel also shows
 the top 10 of the last look change. For trying things out only: nothing is saved, and a reload
 rebuilds the look from the history.
+
+D163: mic calls and offline. In mic mode it calls out ❓ after **2–10 s** of quiet (random each time;
+before 5–10 s). Offline (`sw.js`, in the home-screen app and in a browser tab alike, on the https site):
+every file is still fetched fresh first, and a copy of every file is kept. The copy is used when the
+server can't be reached, answers with an error, or hasn't answered within **5 s**; after that the
+connection counts as gone for 30 s (or until a file comes in again), so the other files come straight
+from the copy instead of each waiting 5 s. Once the game runs, it sends the service worker the list of
+its files (all it loaded plus those it only loads later: eggs, hints, icons), and any not kept yet are
+fetched, so even after a single visit the whole game is kept (about 3.7 MB). The creature itself is in
+the browser storage anyway. With a flaky connection the game may run a mix of old and new files for a
+moment after an update. The local dev server (http) runs without the service worker.
