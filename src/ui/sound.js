@@ -37,7 +37,7 @@ export function setSound(on) {
 let master = null;
 let loud = null;
 const MASTER_GAIN = 1.3;
-const LOUD_GAIN = 2.5; // the creature in mic mode (D164)
+const LOUD_GAIN = 5; // the creature in mic mode (D164, D165)
 /**
  * The melodies' way out (D113, D119): about 30% louder than they were originally, through a limiter
  * that catches the peaks, so it doesn't distort (×2.2 was too loud). The quiet dream sounds don't go
@@ -47,12 +47,14 @@ function masterOut(ac) {
   return (master ??= limited(ac, MASTER_GAIN, -10));
 }
 /**
- * The creature's melodies in mic mode (D164): much louder, so devices nearby hear it well. The same
- * kind of way out, with a higher gain and its limiter's ceiling raised close to the most the device can
- * play (the normal one holds the peaks about 9 dB below it).
+ * The creature's melodies in mic mode (D164, D165): the same way out, driven about 4 times harder. The
+ * limiter already lets the peaks reach close to the most the device can play (it adds back what it
+ * presses down), so they can't get much higher; driving it harder lifts everything below the peaks
+ * instead (the quieter notes, the notes' tails), which makes the melodies sound much louder without
+ * distorting. (D164 raised the limiter's ceiling instead, which made them hardly louder.)
  */
 function loudOut(ac) {
-  return (loud ??= limited(ac, LOUD_GAIN, -3));
+  return (loud ??= limited(ac, LOUD_GAIN, -10));
 }
 /** A gain into a limiter: from `ceiling` dB on, the peaks are pressed down, so it doesn't distort. */
 function limited(ac, gain, ceiling) {
