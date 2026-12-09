@@ -190,7 +190,7 @@ function tick() {
       if (e < p.sleepyBelow && Math.random() < p.nodOffMax * ((p.sleepyBelow - e) / p.sleepyBelow) ** 2) append({ t: now, who: 'S', tok: SLEEP });
       else {
         append({ t: now, who: 'C', tok: ASK });
-        playMelody(ASK, voiceFor(m.seats), CREATURE_VOLUME);
+        playMelody(ASK, voiceFor(m.seats), CREATURE_VOLUME, 0, { mic: true });
       }
       s.callAfter = 2000 + Math.random() * 8000;
     } else if (m.turn === 'C') {
@@ -200,7 +200,7 @@ function tick() {
         const d = m.decide(Math.random, now);
         s.why = d.why;
         append({ t: now, who: d.tok === SLEEP ? 'S' : 'C', tok: d.tok, ...(d.m ? { m: d.m } : {}) });
-        if (d.tok !== SLEEP) playMelody(d.tok, voiceFor(m.seats), CREATURE_VOLUME);
+        if (d.tok !== SLEEP) playMelody(d.tok, voiceFor(m.seats), CREATURE_VOLUME, 0, { mic: s.mic }); // louder in mic mode (D164)
       }
     }
   } else if (m.sleep) {

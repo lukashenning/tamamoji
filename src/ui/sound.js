@@ -30,28 +30,42 @@ export function setSound(on) {
   if (on && ctx) keepAlive(ctx);
   else stopKeepAlive();
   if (master) master.gain.setTargetAtTime(on ? MASTER_GAIN : 0, master.context.currentTime, 0.01);
+  if (loud) loud.gain.setTargetAtTime(on ? LOUD_GAIN : 0, loud.context.currentTime, 0.01);
   updateChannel();
 }
 
 let master = null;
+let loud = null;
 const MASTER_GAIN = 1.3;
+const LOUD_GAIN = 2.5; // the creature in mic mode (D164)
 /**
  * The melodies' way out (D113, D119): about 30% louder than they were originally, through a limiter
- * that catches the peaks, so it doesn't distort (louder melodies carry further in mic mode; ×2.2 was too loud).
- * The quiet dream sounds don't go through it.
+ * that catches the peaks, so it doesn't distort (×2.2 was too loud). The quiet dream sounds don't go
+ * through it.
  */
 function masterOut(ac) {
-  if (master) return master;
+  return (master ??= limited(ac, MASTER_GAIN, -10));
+}
+/**
+ * The creature's melodies in mic mode (D164): much louder, so devices nearby hear it well. The same
+ * kind of way out, with a higher gain and its limiter's ceiling raised close to the most the device can
+ * play (the normal one holds the peaks about 9 dB below it).
+ */
+function loudOut(ac) {
+  return (loud ??= limited(ac, LOUD_GAIN, -3));
+}
+/** A gain into a limiter: from `ceiling` dB on, the peaks are pressed down, so it doesn't distort. */
+function limited(ac, gain, ceiling) {
   const limiter = ac.createDynamicsCompressor();
-  limiter.threshold.value = -10; // dB: from here on the peaks are pressed down
+  limiter.threshold.value = ceiling;
   limiter.knee.value = 6;
   limiter.ratio.value = 12;
   limiter.attack.value = 0.002;
   limiter.release.value = 0.12;
-  master = ac.createGain();
-  master.gain.value = enabled ? MASTER_GAIN : 0;
-  master.connect(limiter).connect(ac.destination);
-  return master;
+  const g = ac.createGain();
+  g.gain.value = enabled ? gain : 0;
+  g.connect(limiter).connect(ac.destination);
+  return g;
 }
 
 /** The audio context (made on first use; the microphone's listening runs on it too). */
@@ -150,6 +164,7 @@ function resetAudio() {
   stale = false;
   noise = null;
   master = null;
+  loud = null;
   bus = null;
   dreamOut = null;
   unlocked = false;
@@ -286,15 +301,16 @@ function playNote(ac, out, freq, t, step, v, volume) {
 
 /**
  * Play the melody of `tok` in a voice (src/core/voice.js): the creature's signs in its voice, your
- * ✓ ✗ ❓ in PLAYER_VOICE an octave lower. `volume` 0…1, `octave` shifts by whole octaves.
+ * ✓ ✗ ❓ in PLAYER_VOICE an octave lower. `volume` 0…1, `octave` shifts by whole octaves; `mic`: much
+ * louder, for the creature in mic mode (D164).
  */
-export function playMelody(tok, voice = DEFAULT_VOICE, volume = 1, octave = 0, { durationMs = MELODY_MS, reverb = false } = {}) {
+export function playMelody(tok, voice = DEFAULT_VOICE, volume = 1, octave = 0, { durationMs = MELODY_MS, reverb = false, mic = false } = {}) {
   if (!enabled) return;
   const ac = audio();
   if (!ac || !playable(ac)) return;
   const step = durationMs / MELODY_STEPS / 1000;
   const t0 = ac.currentTime + 0.02;
-  const out = reverb ? reverbBus(ac) : masterOut(ac);
+  const out = reverb ? reverbBus(ac) : mic ? loudOut(ac) : masterOut(ac);
   // busy while it sounds, plus its ring and echo in the room
   busyUntil = Math.max(busyUntil, performance.now() + 20 + durationMs + (reverb ? 1700 : 450));
   melodyFor(tok).forEach((freq, i) => {

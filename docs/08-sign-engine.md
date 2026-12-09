@@ -234,7 +234,8 @@ mode.
   ignored. Heard signs are ignored while it sleeps. A sign heard while it is about to answer (or
   playing) is kept for up to 4 s and taken as soon as it is ready (D116).
 - A melody that was heard (3+ notes) but couldn't be read shows a small grey **?** in the mic panel.
-- **Calling out:** in mic mode, after 2–10 s with nothing said, it says ❓ (D163; before 5–10 s), so creatures nearby hear it
+- **Calling out:** in mic mode, after 2–10 s with nothing said, it says ❓ (D163; before 5–10 s). Its melodies are much louder in
+  mic mode (D164: ×2.5 through a limiter with its ceiling at −3 dB instead of −10 dB, so no distortion), so creatures nearby hear it
   and answer; two devices in mic mode keep a dialogue going by themselves.
 - Switching mic mode on **wakes it** if it sleeps. In mic mode the sign row above its head shows only
   the newest sign (D111).
